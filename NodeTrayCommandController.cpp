@@ -1,0 +1,210 @@
+#include "NodeTrayCommandController.h"
+
+NodeTrayCommandController::NodeTrayCommandController(QObject *parent)
+    : QObject{parent}
+{
+    m_configDir = getConfigPath();
+    m_statusInitConftool = initConfTool();
+
+}
+
+bool NodeTrayCommandController::initConfTool()
+{
+    if(!QDir(m_configDir).exists()){
+        showMessage("Could not find config path");
+    }
+
+    QString path;
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    path = "/opt/cellframe-node/bin/cellframe-node-config";
+#elif defined (Q_OS_MACOS)
+    path = "/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-config";
+#elif defined (Q_OS_WIN)
+    //HKLM "Software\${APP_NAME}" "Path"
+    HKEY hKey;
+    LONG lRes = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\cellframe-node\\", 0, KEY_READ, &hKey);
+    bool bExistsAndSuccess (lRes == ERROR_SUCCESS);
+    bool bDoesNotExistsSpecifically (lRes == ERROR_FILE_NOT_FOUND);
+    std::wstring path;
+    GetStringRegKey(hKey, L"Path", path, L"");
+    std::string stdpath(path.begin(),path.end());
+
+    path = QString(QString::fromWCharArray(path.c_str()) + "/cellframe-node-config.exe");
+#endif
+
+    QFileInfo confTool(path);
+    if(!confTool.exists())
+    {
+        qWarning()<<"Could not find cellframe-node-config";
+        showMessage();
+        return false;
+    }
+    else
+    {
+        m_confToolPath = confTool.absoluteFilePath();
+
+        return true;
+    }
+}
+
+void NodeTrayCommandController::runCli()
+{
+    if(!m_statusInitConftool)
+        showMessage();
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+
+    QProcess consoleCli;
+    QString cliPath;
+    cliPath="/opt/cellframe-node/bin/cellframe-node-cli";
+    consoleCli.start("xfce4-terminal", QStringList()<< "--geometry=70x20" << "--command" << cliPath);
+    consoleCli.waitForFinished(-1);
+#elif defined (Q_OS_MACOS)
+
+#elif defined (Q_OS_WIN)
+
+#endif
+}
+
+void NodeTrayCommandController::runTool()
+{
+    if(!m_statusInitConftool)
+        showMessage();
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+
+    QProcess consoleCli;
+    QString cliPath;
+    cliPath="/opt/cellframe-node/bin/cellframe-node-tool";
+    consoleCli.start("xfce4-terminal", QStringList()<< "--geometry=70x20" << "--command" << cliPath);
+    consoleCli.waitForFinished(-1);
+#elif defined (Q_OS_MACOS)
+
+#elif defined (Q_OS_WIN)
+
+#endif
+}
+
+void NodeTrayCommandController::openDir(const QString &dirName)
+{
+    if(!m_statusInitConftool)
+        showMessage();
+
+    QString stringPath = m_configDir;
+
+    QDir dir(QString(stringPath+dirName));
+    QDesktopServices::openUrl(QUrl(QUrl::fromLocalFile(dir.absolutePath())));
+}
+
+void NodeTrayCommandController::serviceCommand(TypeServiceCommands type)
+{
+    if(!m_statusInitConftool)
+        showMessage();
+
+    qInfo()<<type;
+
+    switch (type) {
+    case Status:
+    {
+        QString res = sendRequest("-e service status");
+        bool status = !res.contains("disable");
+        sigResultStatus(status);
+//        showMessage("cellframe-node status: " + QString(status? "enabled": "disabled"));
+        qDebug()<<res;
+        break;
+    }
+    case EnableAutostart:
+    {
+        QString res = sendRequest("-e service enable");
+        bool status = !res.contains("disable");
+        sigResultStatus(status);
+        showMessage("cellframe-node service: " + res);
+        qDebug()<<res;
+        break;
+    }
+    case DisableAutostart:
+    {
+        QString res = sendRequest("-e service disable");
+        bool status = !res.contains("disable");
+        sigResultStatus(status);
+        showMessage("cellframe-node service: " + res);
+        qDebug()<< res;
+        break;
+    }
+    case Stop:
+    {
+        QString res = sendRequest("-e service stop");
+        showMessage("cellframe-node: " + res);
+        qDebug()<< res;
+        break;
+    }
+    case Start:
+    {
+        QString res = sendRequest("-e service start");
+        showMessage("cellframe-node: " + res);
+        qDebug()<< res;
+        break;
+    }
+    case Restart:
+    {
+        QString res = sendRequest("-e service restart");
+        showMessage("cellframe-node: " + res);
+        qDebug()<< res;
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+QString NodeTrayCommandController::sendRequest(QString req)
+{
+    QProcess proc;
+    proc.setProgram(m_confToolPath);
+    proc.setArguments(req.split(" "));
+
+    proc.start();
+
+    if(proc.waitForFinished())
+    {
+        return proc.readAll();
+    }
+    else
+    {
+        showMessage("Timeout request");
+        return QString();
+    }
+}
+
+QString NodeTrayCommandController::getConfigPath()
+{
+#ifdef __linux__
+    return "/opt/cellframe-node/";
+#endif
+
+#ifdef __APPLE__
+    return  "/Applications/CellframeNode.app/Contents/Resources/";
+#endif
+
+#ifdef WIN32
+    HKEY hKey;
+    LONG lRes = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0, KEY_READ, &hKey);
+    bool bExistsAndSuccess (lRes == ERROR_SUCCESS);
+    bool bDoesNotExistsSpecifically (lRes == ERROR_FILE_NOT_FOUND);
+    std::wstring path;
+    GetStringRegKey(hKey, L"Common Documents", path, L"");
+    std::string stdpath(path.begin(),path.end());
+    return QString::fromWCharArray(path.c_str());
+#endif
+}
+
+
+void NodeTrayCommandController::showMessage(const QString msg, const QMessageBox::Icon icn)
+{
+//    QMessageBox msgBox;
+//    msgBox.setText(msg);
+//    msgBox.setIcon(icn);
+//    msgBox.exec();
+
+    emit sigShowMessage("Celflrame Node Tray",msg);
+}
