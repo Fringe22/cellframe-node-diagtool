@@ -1,11 +1,38 @@
 #include "NodeTrayCommandController.h"
 
 NodeTrayCommandController::NodeTrayCommandController(QObject *parent)
-    : QObject{parent}
+    : QObject(parent)
 {
     m_configDir = getConfigPath();
     m_statusInitConftool = initConfTool();
 
+    initEngine();
+}
+
+void NodeTrayCommandController::initEngine()
+{
+    QQmlContext * context = m_engine.rootContext();
+    context->setContextProperty("trayCommandController", this);
+    context->setContextProperty("diagnosticWorker", &diagnosticWorker);
+
+    const QUrl url(QStringLiteral("qrc:/main.qml"));
+    QObject::connect(&m_engine, &QQmlApplicationEngine::objectCreated,
+        this, [url](QObject *obj, const QUrl &objUrl) {
+            if (!obj && url == objUrl)
+                QCoreApplication::exit(-1);
+        }, Qt::QueuedConnection);
+
+    m_engine.load(url);
+}
+
+NodeTrayCommandController::~NodeTrayCommandController()
+{
+
+}
+
+QQmlApplicationEngine *NodeTrayCommandController::qmlEngine()
+{
+    return &m_engine;
 }
 
 bool NodeTrayCommandController::initConfTool()

@@ -8,7 +8,8 @@ ApplicationWindow {
     id: systemTrayApplicationWindow
     visible: false
 
-    property bool flagAutoCheck:false
+    property bool diagStatusInit:false
+    property bool diagStatusSendData:true
 
     Menu {
         id: menu
@@ -24,7 +25,6 @@ ApplicationWindow {
 //        }
 
         Menu{
-            id: dirsMenu
             title: qsTr("Open dir")
 
             MenuItem {
@@ -44,17 +44,16 @@ ApplicationWindow {
         Menu{
             title: qsTr("Service")
             MenuItem {
+                property bool status: false
                 id: autostartItemMenu
-                text: qsTr("Set autostart cellframe-node")
+                text: status ? qsTr("Autostart cellframe-node: enabled"):
+                               qsTr("Autostart cellframe-node: disabled")
 
-                checkable: true
-
-                onCheckedChanged:
-                {
-                    if(checked && !flagAutoCheck)
-                        trayCommandController.serviceCommand(1)
-                    else if(!checked && !flagAutoCheck)
+                onTriggered: {
+                    if(status)
                         trayCommandController.serviceCommand(2)
+                    else
+                        trayCommandController.serviceCommand(1)
                 }
             }
             MenuItem {
@@ -70,6 +69,27 @@ ApplicationWindow {
                 onTriggered: trayCommandController.serviceCommand(5)
             }
         }
+
+        Menu{
+            title: qsTr("Diagnostic")
+            visible: diagStatusInit
+
+            MenuItem {
+
+                text: diagStatusSendData? qsTr("Send diagnostic data: enabled")
+                                        : qsTr("Send diagnostic data: disabled")
+                onTriggered: diagnosticWorker.switchSendData()
+            }
+            MenuItem {
+                text: qsTr("Sended data list")
+                onTriggered: diagnosticWorker.getSendedData()
+            }
+            MenuItem {
+                text: qsTr("Open diagnostic config")
+                onTriggered: diagnosticWorker.openConfigFile()
+            }
+
+        }
     }
 
     SystemTrayIcon {
@@ -83,12 +103,11 @@ ApplicationWindow {
 
         onActivated:
         {
-            flagAutoCheck = true
             trayCommandController.serviceCommand(0)
         }
         Component.onCompleted:
         {
-            flagAutoCheck = true
+            diagStatusInit = diagnosticWorker.getInitStatus();
             trayCommandController.serviceCommand(0)
         }
     }
@@ -98,16 +117,24 @@ ApplicationWindow {
         function onSigResultStatus(status)
         {
 //            console.log(status)
-            autostartItemMenu.checked = status
-
-            if(flagAutoCheck)
-                flagAutoCheck = false
-
+            autostartItemMenu.status = status
         }
 
         function onSigShowMessage(title, message)
         {
             systemTrayIcon.showMessage(title, message, "qrc:/cellframe-node-logo.svg", 5000)
+        }
+    }
+
+    Connections{
+        target: diagnosticWorker
+        function onSigInitStatusChanged(status)
+        {
+            diagStatusInit = status
+        }
+        function onSigSendDataStatusChanged(status)
+        {
+            diagStatusSendData = status
         }
     }
 }

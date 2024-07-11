@@ -2,6 +2,9 @@
 #define NODETRAYCOMMANDCONTROLLER_H
 
 #include <QObject>
+#include <QApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
 #include <QDebug>
 #include <QProcess>
 #include <QDir>
@@ -10,6 +13,9 @@
 #include <QMessageBox>
 
 #include <QQmlEngine>
+
+
+#include "DiagnosticWorker.h"
 
 #ifdef WIN32
 #include <windows.h>
@@ -20,7 +26,9 @@ class NodeTrayCommandController : public QObject
     Q_OBJECT
 public:
     explicit NodeTrayCommandController(QObject *parent = nullptr);
+    ~NodeTrayCommandController();
 
+    QQmlApplicationEngine *qmlEngine();
 
     enum TypeServiceCommands{
         Status = 0,
@@ -39,16 +47,21 @@ public:
     void showMessage(const QString msg = "Could not find cellframe-node-config",
                      const QMessageBox::Icon icn = QMessageBox::Warning);
 
+    DiagnosticWorker &diagnosticWorker = DiagnosticWorker::getInstance();
+
 private:
     bool m_statusInitConftool{false};
     QString m_confToolPath{""};
     QString m_configDir{""};
+
+    QQmlApplicationEngine m_engine;
 
 private:
     bool initConfTool();
     QString getConfigPath();
     QString sendRequest(QString req);
 
+    void initEngine();
 
 signals:
     Q_INVOKABLE void sigResultStatus(bool status);
