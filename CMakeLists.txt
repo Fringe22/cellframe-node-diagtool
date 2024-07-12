@@ -5,9 +5,14 @@ project(cellframe-diagtool)
 find_package(Qt5 5.15 REQUIRED COMPONENTS
     Core
     Network
+    Gui
+    Widgets
+    Qml
+    QuickWidgets
 )
 
 set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
 
 
 
@@ -15,20 +20,26 @@ if(UNIX)
     if(DARWIN)
         add_definitions(-DCLI_PATH="./cellframe-node-cli")
         add_executable(${PROJECT_NAME}
-            main.cpp
-            DiagnosticWorker.cpp
-            AbstractDiagnostic.cpp
-            MacDiagnostic.cpp
+            ./CellframeNodeDiagtool/DiagnosticWorker.cpp
+            ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
+            ./CellframeNodeDiagtool/MacDiagnostic.cpp
+            ./CellframeNodeTray/NodeTrayCommandController.cpp
+            ./CellframeNodeTray/qml.qrc
+            ./CellframeNodeTray/Resources.qrc
+            ./main.cpp
         )
     endif()
 
     if(LINUX)
         add_definitions(-DCLI_PATH="/opt/cellframe-node/bin/cellframe-node-cli")
         add_executable(${PROJECT_NAME}
-            main.cpp
-            DiagnosticWorker.cpp
-            AbstractDiagnostic.cpp
-            LinuxDiagnostic.cpp
+            ./CellframeNodeDiagtool/DiagnosticWorker.cpp
+            ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
+            ./CellframeNodeDiagtool/LinuxDiagnostic.cpp
+            ./CellframeNodeTray/NodeTrayCommandController.cpp
+            ./CellframeNodeTray/qml.qrc
+            ./CellframeNodeTray/Resources.qrc
+            ./main.cpp
         )
     endif()
 
@@ -37,15 +48,20 @@ endif()
 if(WIN32)
     add_definitions(-DCLI_PATH="cellframe-node-cli.exe")
     add_executable(${PROJECT_NAME}
-        main.cpp
-        DiagnosticWorker.cpp
-        AbstractDiagnostic.cpp
-        WinDiagnostic.cpp
+        ./CellframeNodeDiagtool/DiagnosticWorker.cpp
+        ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
+        ./CellframeNodeDiagtool/WinDiagnostic.cpp
+        ./CellframeNodeTray/NodeTrayCommandController.cpp
+        ./CellframeNodeTray/qml.qrc
+        ./CellframeNodeTray/Resources.qrc
+        ./main.cpp
     )
 endif()
 
+target_include_directories(${PROJECT_NAME} PRIVATE ./CellframeNodeDiagtool)
+target_include_directories(${PROJECT_NAME} PRIVATE ./CellframeNodeTray)
 
-target_link_libraries(${PROJECT_NAME}
-    Qt5::Core Qt5::Network
+    target_link_libraries(${PROJECT_NAME}
+    Qt5::Core Qt5::Gui Qt5::Network Qt5::Widgets Qt5::Qml Qt5::QuickWidgets
 )
 

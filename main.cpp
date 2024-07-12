@@ -16,6 +16,10 @@ bool findArg(char** begin, char** end, const std::string& option)
     return std::find(begin, end, option) != end;
 }
 
+QString getDesctopSession()
+{
+    return qgetenv("DESKTOP_SESSION");
+}
 
 int main(int argc, char *argv[])
 {
@@ -25,14 +29,14 @@ qSetMessagePattern("%{type} %{if-category}%{category}: %{endif}%{function}: %{me
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
 #endif
-    QApplication app(argc, argv);
+    
+    bool start_tray = findArg(argv, argv+argc,"--tray");
 
-    bool start_diag = !findArg(argv, argv+argc,"--no-diag");
-    bool start_tray = !findArg(argv, argv+argc,"--no-tray");
+    QCoreApplication *app = start_tray?(new QApplication(argc, argv)):(new QCoreApplication(argc, argv)); 
+    if(!start_tray) DiagnosticWorker::getInstance().init();
+    else NodeTrayCommandController *trayCommandController = new NodeTrayCommandController();
 
-    if(start_diag) DiagnosticWorker::getInstance().init();
-    if(start_tray) NodeTrayCommandController *trayCommandController = new NodeTrayCommandController();
+    qDebug() << "Desctop session" << getDesctopSession();
 
-
-    return app.exec();
+    return app->exec();
 }
