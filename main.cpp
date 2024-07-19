@@ -8,8 +8,56 @@
 
 #include <QProcess>
 
+#include <QSystemSemaphore>
+#include <QSharedMemory>
+#include <QScreen>
+#include <sys/stat.h>
+#include <memory>
+
 #include "NodeTrayCommandController.h"
 #include "DiagnosticWorker.h"
+
+
+
+bool SingleApplicationTest(const QString &appName)
+{
+    static QSystemSemaphore semaphore("<"+appName+" uniq semaphore id>", 1);
+    semaphore.acquire();
+
+#ifndef Q_OS_WIN32
+    QSharedMemory nix_fix_shared_memory("<"+appName+" uniq memory id>");
+    if(nix_fix_shared_memory.attach())
+    {
+        nix_fix_shared_memory.detach();
+    }
+#endif
+
+    static QSharedMemory sharedMemory("<"+appName+" uniq memory id>");
+    bool is_running;
+    if (sharedMemory.attach())
+    {
+        is_running = true;
+    }
+    else
+    {
+        sharedMemory.create(1);
+        is_running = false;
+    }
+
+    semaphore.release();
+
+    if(is_running)
+    {
+        QMessageBox msgBox;
+        msgBox.setIcon(QMessageBox::Warning);
+        msgBox.setText(QObject::tr("The application '%1' is already running.").arg(appName));
+        msgBox.exec();
+        return false;
+    }
+
+    return true;
+}
+
 
 bool findArg(char** begin, char** end, const std::string& option)
 {
@@ -34,7 +82,17 @@ qSetMessagePattern("%{type} %{if-category}%{category}: %{endif}%{function}: %{me
 
     QCoreApplication *app = start_tray?(new QApplication(argc, argv)):(new QCoreApplication(argc, argv)); 
     if(!start_tray) DiagnosticWorker::getInstance().init();
-    else NodeTrayCommandController *trayCommandController = new NodeTrayCommandController();
+    else
+    {
+        QString appName = "cellframe-node-tray";
+
+        if (!SingleApplicationTest(appName))
+            return 1;
+
+        QCoreApplication::setApplicationName(appName);
+
+        NodeTrayCommandController *trayCommandController = new NodeTrayCommandController();
+    }
 
     qDebug() << "Desctop session" << getDesctopSession();
 

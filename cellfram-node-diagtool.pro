@@ -9,8 +9,6 @@ CONFIG += c++17
 INCLUDEPATH += CellframeNodeTray \
                CellframeNodeDiagtool
 
-include (cellframe-sdk/dap-sdk/core/libdap.pri)
-
 SOURCES += \
         CellframeNodeTray/NodeTrayCommandController.cpp \
         main.cpp \

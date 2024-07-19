@@ -63,6 +63,8 @@ private:
 
     void initEngine();
 
+    QString getResult(QString find, QStringList list);
+
 signals:
     Q_INVOKABLE void sigResultStatus(bool status);
     Q_INVOKABLE void sigShowMessage(QString title, QString message);

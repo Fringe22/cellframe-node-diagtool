@@ -123,6 +123,16 @@ void NodeTrayCommandController::openDir(const QString &dirName)
     QDesktopServices::openUrl(QUrl(QUrl::fromLocalFile(dir.absolutePath())));
 }
 
+QString NodeTrayCommandController::getResult(QString find, QStringList list)
+{
+    for(int i = 0; i < list.length(); i++)
+    {
+        if(list[i].contains(find))
+            return list[i].remove(find);
+    }
+    return "";
+}
+
 void NodeTrayCommandController::serviceCommand(TypeServiceCommands type)
 {
     if(!m_statusInitConftool)
@@ -134,16 +144,20 @@ void NodeTrayCommandController::serviceCommand(TypeServiceCommands type)
     case Status:
     {
         QString res = sendRequest("-e service status");
-        bool status = !res.contains("disable");
-        sigResultStatus(status);
-//        showMessage("cellframe-node status: " + QString(status? "enabled": "disabled"));
+        QStringList resList = res.split("\n");
+
+        bool procStatus = getResult("process: ", resList).contains("running");
+        bool serviceStatus = getResult("service: ", resList).contains("enabled");
+
+        sigResultStatus(serviceStatus);
+//        showMessage("cellframe-node running: " + procStatus);
         qDebug()<<res;
         break;
     }
     case EnableAutostart:
     {
         QString res = sendRequest("-e service enable");
-        bool status = !res.contains("disable");
+        bool status = !res.contains("disabled");
         sigResultStatus(status);
         showMessage("cellframe-node service: " + res);
         qDebug()<<res;
@@ -152,7 +166,7 @@ void NodeTrayCommandController::serviceCommand(TypeServiceCommands type)
     case DisableAutostart:
     {
         QString res = sendRequest("-e service disable");
-        bool status = !res.contains("disable");
+        bool status = !res.contains("disabled");
         sigResultStatus(status);
         showMessage("cellframe-node service: " + res);
         qDebug()<< res;
