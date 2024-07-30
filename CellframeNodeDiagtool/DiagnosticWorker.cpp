@@ -3,6 +3,7 @@
 #include <QHttpPart>
 #include <QHttpMultiPart>
 #include <QNetworkReply>
+
 static QString group = "global.users.statistic";
 
 DiagnosticWorker::DiagnosticWorker(QObject * parent)
@@ -36,6 +37,10 @@ void DiagnosticWorker::init()
 #elif defined Q_OS_MAC
     m_diagnostic = new MacDiagnostic();
 #endif
+
+    m_notifyWorker = new NotifyWorker();
+    m_notifyWorker->rcvNetObj(m_diagnostic->roles_processing());
+
 
     connect(m_diagnostic, &AbstractDiagnostic::data_updated,
             this, &DiagnosticWorker::slot_diagnostic_data,
@@ -112,9 +117,12 @@ void DiagnosticWorker::slot_diagnostic_data(QJsonDocument data)
             result = result.split("version")[1];
             m_node_version = result.split('\n', QString::SkipEmptyParts).first().trimmed();
         }
+
+        m_notifyWorker->nodeIsOnline();
     }
 
     proc.insert("version", m_node_version);
+    proc.insert("node_init", m_notifyWorker->m_docNodeInit.object());
     obj.insert("process",proc);
     data.setObject(obj);
     m_lastSendedPack = data;

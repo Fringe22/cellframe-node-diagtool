@@ -14,6 +14,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "NotifyWorker.h"
+
 #ifdef Q_OS_LINUX
     #include "LinuxDiagnostic.h"
 #elif defined Q_OS_WIN
@@ -46,6 +48,7 @@ private:
     QString m_node_version{""};
     QSettings m_settings;
     AbstractDiagnostic* m_diagnostic;
+    NotifyWorker* m_notifyWorker;
 
     QTimer *s_uptime_timer;
     QElapsedTimer *s_elapsed_timer;

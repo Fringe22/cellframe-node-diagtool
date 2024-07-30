@@ -234,6 +234,7 @@ QJsonObject AbstractDiagnostic::get_net_info(QString net)
     
     QString result = proc.readAll();
     
+    // ---------- Status ----------------
     QRegularExpression rx_state(R"(.*current: ([A-Z,_]+).*)");
     QRegularExpression rx_addr(R"(.*current_addr: (.+))");
     
@@ -263,7 +264,35 @@ QJsonObject AbstractDiagnostic::get_net_info(QString net)
         resultObj.insert("links_count", match_req.captured(1));
     }
     
-    
+    // ---------- Sync statuses ----------------
+    QRegularExpression rxZeroChainSync(R"(zerochain: \s+status: (\S+|.+)\s+current: (\S+)\s+in network: (\S+)\s+percent: (\S+|.+))");
+    QJsonObject objZeroChain;
+
+    QRegularExpressionMatch match_zeroChain = rxZeroChainSync.match(result);
+    if (match_zeroChain.hasMatch()) {
+        objZeroChain.insert("status",  match_zeroChain.captured(1));
+        objZeroChain.insert("current", match_zeroChain.captured(2));
+        objZeroChain.insert("network", match_zeroChain.captured(3));
+        objZeroChain.insert("percent", match_zeroChain.captured(4));
+    }
+
+    QRegularExpression rxMainChainSync(R"(main: \s+status: (\S+|.+)\s+current: (\S+)\s+in network: (\S+)\s+percent: (\S+|.+))");
+    QJsonObject objMainChain;
+
+    QRegularExpressionMatch match_mainChain = rxMainChainSync.match(result);
+    if (match_mainChain.hasMatch()) {
+       objMainChain.insert("status",  match_mainChain.captured(1));
+       objMainChain.insert("current", match_mainChain.captured(2));
+       objMainChain.insert("network", match_mainChain.captured(3));
+       objMainChain.insert("percent", match_mainChain.captured(4));
+    }
+
+    QJsonObject syncObj{
+       {"main", objMainChain},
+       {"zero", objZeroChain}
+    };
+
+    resultObj.insert("sync_status", syncObj);
     resultObj.insert("balancer", get_balancer_links(net));
 
     return resultObj;

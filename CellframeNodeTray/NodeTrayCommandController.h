@@ -14,7 +14,6 @@
 
 #include <QQmlEngine>
 
-
 #include "DiagnosticWorker.h"
 
 #ifdef WIN32
@@ -24,9 +23,13 @@
 class NodeTrayCommandController : public QObject
 {
     Q_OBJECT
-public:
     explicit NodeTrayCommandController(QObject *parent = nullptr);
-    ~NodeTrayCommandController();
+
+public:
+    static NodeTrayCommandController &getInstance();
+
+    void init();
+    bool initConfTool();
 
     QQmlApplicationEngine *qmlEngine();
 
@@ -49,7 +52,7 @@ public:
 
     DiagnosticWorker &diagnosticWorker = DiagnosticWorker::getInstance();
 
-private:
+public:
     bool m_statusInitConftool{false};
     QString m_confToolPath{""};
     QString m_configDir{""};
@@ -57,13 +60,18 @@ private:
     QQmlApplicationEngine m_engine;
 
 private:
-    bool initConfTool();
     QString getConfigPath();
     QString sendRequest(QString req);
 
     void initEngine();
 
     QString getResult(QString find, QStringList list);
+
+#ifdef WIN32
+    LONG GetDWORDRegKey(HKEY hKey, const std::wstring &strValueName, DWORD &nValue, DWORD nDefaultValue);
+    LONG GetBoolRegKey(HKEY hKey, const std::wstring &strValueName, bool &bValue, bool bDefaultValue);
+    LONG GetStringRegKey(HKEY hKey, const std::wstring &strValueName, std::wstring &strValue, const std::wstring &strDefaultValue);
+#endif
 
 signals:
     Q_INVOKABLE void sigResultStatus(bool status);

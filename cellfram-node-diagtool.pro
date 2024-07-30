@@ -10,12 +10,14 @@ INCLUDEPATH += CellframeNodeTray \
                CellframeNodeDiagtool
 
 SOURCES += \
+        CellframeNodeDiagtool/NotifyWorker.cpp \
         CellframeNodeTray/NodeTrayCommandController.cpp \
         main.cpp \
         CellframeNodeDiagtool/AbstractDiagnostic.cpp \
         CellframeNodeDiagtool/DiagnosticWorker.cpp
 
 HEADERS += \
+    CellframeNodeDiagtool/NotifyWorker.h \
     CellframeNodeTray/NodeTrayCommandController.h \
     CellframeNodeDiagtool/AbstractDiagnostic.h \
     CellframeNodeDiagtool/DiagnosticWorker.h

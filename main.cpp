@@ -1,12 +1,6 @@
 #include <QApplication>
 #include <QQmlApplicationEngine>
-#include <QIcon>
-#include <QQuickWidget>
-#include <QSystemTrayIcon>
-#include <QQmlContext>
 #include <QDebug>
-
-#include <QProcess>
 
 #include <QSystemSemaphore>
 #include <QSharedMemory>
@@ -16,7 +10,6 @@
 
 #include "NodeTrayCommandController.h"
 #include "DiagnosticWorker.h"
-
 
 
 bool SingleApplicationTest(const QString &appName)
@@ -58,7 +51,6 @@ bool SingleApplicationTest(const QString &appName)
     return true;
 }
 
-
 bool findArg(char** begin, char** end, const std::string& option)
 {
     return std::find(begin, end, option) != end;
@@ -91,7 +83,7 @@ qSetMessagePattern("%{type} %{if-category}%{category}: %{endif}%{function}: %{me
 
         QCoreApplication::setApplicationName(appName);
 
-        NodeTrayCommandController *trayCommandController = new NodeTrayCommandController();
+        NodeTrayCommandController::getInstance().init();
     }
 
     qDebug() << "Desctop session" << getDesctopSession();

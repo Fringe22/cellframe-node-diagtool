@@ -1,7 +1,18 @@
 #include "NodeTrayCommandController.h"
 
 NodeTrayCommandController::NodeTrayCommandController(QObject *parent)
-    : QObject(parent)
+    : QObject{parent}
+{
+
+}
+
+NodeTrayCommandController &NodeTrayCommandController::getInstance()
+{
+    static NodeTrayCommandController instance;
+    return instance;
+}
+
+void NodeTrayCommandController::init()
 {
     m_configDir = getConfigPath();
     m_statusInitConftool = initConfTool();
@@ -11,9 +22,20 @@ NodeTrayCommandController::NodeTrayCommandController(QObject *parent)
 
 void NodeTrayCommandController::initEngine()
 {
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    QString os = "linux";
+#elif defined Q_OS_WIN
+    QString os = "win";
+#elif defined Q_OS_MAC
+    QString os = "macos";
+#else
+    QString os = "unknown";
+#endif
+
     QQmlContext * context = m_engine.rootContext();
     context->setContextProperty("trayCommandController", this);
     context->setContextProperty("diagnosticWorker", &diagnosticWorker);
+    context->setContextProperty("CURRENT_OS", QVariant::fromValue(os));
 
     const QUrl url(QStringLiteral("qrc:/main.qml"));
     QObject::connect(&m_engine, &QQmlApplicationEngine::objectCreated,
@@ -25,10 +47,6 @@ void NodeTrayCommandController::initEngine()
     m_engine.load(url);
 }
 
-NodeTrayCommandController::~NodeTrayCommandController()
-{
-
-}
 
 QQmlApplicationEngine *NodeTrayCommandController::qmlEngine()
 {
@@ -249,3 +267,51 @@ void NodeTrayCommandController::showMessage(const QString msg, const QMessageBox
 
     emit sigShowMessage("Celflrame Node Tray",msg);
 }
+
+#ifdef WIN32
+LONG NodeTrayCommandController::GetDWORDRegKey(HKEY hKey, const std::wstring &strValueName, DWORD &nValue, DWORD nDefaultValue)
+{
+    nValue = nDefaultValue;
+    DWORD dwBufferSize(sizeof(DWORD));
+    DWORD nResult(0);
+    LONG nError = ::RegQueryValueExW(hKey,
+                                     strValueName.c_str(),
+                                     0,
+                                     NULL,
+                                     reinterpret_cast<LPBYTE>(&nResult),
+                                     &dwBufferSize);
+    if (ERROR_SUCCESS == nError)
+    {
+        nValue = nResult;
+    }
+    return nError;
+}
+
+
+LONG NodeTrayCommandController::GetBoolRegKey(HKEY hKey, const std::wstring &strValueName, bool &bValue, bool bDefaultValue)
+{
+    DWORD nDefValue((bDefaultValue) ? 1 : 0);
+    DWORD nResult(nDefValue);
+    LONG nError = GetDWORDRegKey(hKey, strValueName.c_str(), nResult, nDefValue);
+    if (ERROR_SUCCESS == nError)
+    {
+        bValue = (nResult != 0) ? true : false;
+    }
+    return nError;
+}
+
+
+LONG NodeTrayCommandController::GetStringRegKey(HKEY hKey, const std::wstring &strValueName, std::wstring &strValue, const std::wstring &strDefaultValue)
+{
+    strValue = strDefaultValue;
+    WCHAR szBuffer[512];
+    DWORD dwBufferSize = sizeof(szBuffer);
+    ULONG nError;
+    nError = RegQueryValueExW(hKey, strValueName.c_str(), 0, NULL, (LPBYTE)szBuffer, &dwBufferSize);
+    if (ERROR_SUCCESS == nError)
+    {
+        strValue = szBuffer;
+    }
+    return nError;
+}
+#endif
