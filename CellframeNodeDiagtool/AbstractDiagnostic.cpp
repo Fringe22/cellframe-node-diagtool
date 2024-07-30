@@ -264,7 +264,7 @@ QJsonObject AbstractDiagnostic::get_net_info(QString net)
         resultObj.insert("links_count", match_req.captured(1));
     }
     
-    // ---------- Sync statuses ----------------
+    // ---------- Sync status ----------------
     QRegularExpression rxZeroChainSync(R"(zerochain: \s+status: (\S+|.+)\s+current: (\S+)\s+in network: (\S+)\s+percent: (\S+|.+))");
     QJsonObject objZeroChain;
 

@@ -23,6 +23,7 @@ if(UNIX)
             ./CellframeNodeDiagtool/DiagnosticWorker.cpp
             ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
             ./CellframeNodeDiagtool/MacDiagnostic.cpp
+            ./CellframeNodeDiagtool/NotifyWorker.cpp
             ./CellframeNodeTray/NodeTrayCommandController.cpp
             ./CellframeNodeTray/qml.qrc
             ./CellframeNodeTray/Resources.qrc
@@ -36,6 +37,7 @@ if(UNIX)
             ./CellframeNodeDiagtool/DiagnosticWorker.cpp
             ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
             ./CellframeNodeDiagtool/LinuxDiagnostic.cpp
+            ./CellframeNodeDiagtool/NotifyWorker.cpp
             ./CellframeNodeTray/NodeTrayCommandController.cpp
             ./CellframeNodeTray/qml.qrc
             ./CellframeNodeTray/Resources.qrc
@@ -51,6 +53,7 @@ if(WIN32)
         ./CellframeNodeDiagtool/DiagnosticWorker.cpp
         ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
         ./CellframeNodeDiagtool/WinDiagnostic.cpp
+        ./CellframeNodeDiagtool/NotifyWorker.cpp
         ./CellframeNodeTray/NodeTrayCommandController.cpp
         ./CellframeNodeTray/qml.qrc
         ./CellframeNodeTray/Resources.qrc

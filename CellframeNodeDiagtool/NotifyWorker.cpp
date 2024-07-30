@@ -173,7 +173,7 @@ void NotifyWorker::socketReadyRead()
         QJsonDocument reply = QJsonDocument::fromJson(list[i], &error);
         if (error.error != QJsonParseError::NoError) {
             //            qWarning()<<"Notify parse error. " << error.errorString(); // more logs
-            return;
+            continue;
         }
 
         if(reply.object()["class"].toString() == "chain_init")
