@@ -1,4 +1,8 @@
 #include "WinDiagnostic.h"
+#include <psapi.h>
+#include <tlhelp32.h>
+#include "registry.h"
+#include <pdh.h>
 
 WinDiagnostic::WinDiagnostic(AbstractDiagnostic *parent)
     : AbstractDiagnostic{parent}

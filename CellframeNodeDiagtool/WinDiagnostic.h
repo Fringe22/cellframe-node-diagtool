@@ -4,10 +4,6 @@
 #include "AbstractDiagnostic.h"
 
 #include <windows.h>
-#include <psapi.h>
-#include <tlhelp32.h>
-#include "registry.h"
-#include <pdh.h>
 
 
 enum PLATFORM { WINNT1, WIN2K_XP1, WIN9X1, UNKNOWN1 };
