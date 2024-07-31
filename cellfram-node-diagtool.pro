@@ -24,8 +24,10 @@ HEADERS += \
 
 win32 {
     DEFINES += CLI_PATH=\\\"cellframe-node-cli.exe\\\"
-    HEADERS += CellframeNodeDiagtool/WinDiagnostic.h
-    SOURCES += CellframeNodeDiagtool/WinDiagnostic.cpp
+    HEADERS += CellframeNodeDiagtool/WinDiagnostic.h \
+               CellframeNodeDiagtool/registry.h
+    SOURCES += CellframeNodeDiagtool/WinDiagnostic.cpp \
+               CellframeNodeDiagtool/registry.c \
 }
 
 mac {

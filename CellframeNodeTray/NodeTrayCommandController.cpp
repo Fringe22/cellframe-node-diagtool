@@ -59,11 +59,11 @@ bool NodeTrayCommandController::initConfTool()
         showMessage("Could not find config path");
     }
 
-    QString path;
+    QString pathConftool;
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
-    path = "/opt/cellframe-node/bin/cellframe-node-config";
+    pathConftool = "/opt/cellframe-node/bin/cellframe-node-config";
 #elif defined (Q_OS_MACOS)
-    path = "/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-config";
+    pathConftool = "/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-config";
 #elif defined (Q_OS_WIN)
     //HKLM "Software\${APP_NAME}" "Path"
     HKEY hKey;
@@ -74,10 +74,10 @@ bool NodeTrayCommandController::initConfTool()
     GetStringRegKey(hKey, L"Path", path, L"");
     std::string stdpath(path.begin(),path.end());
 
-    path = QString(QString::fromWCharArray(path.c_str()) + "/cellframe-node-config.exe");
+    pathConftool = QString(QString::fromWCharArray(path.c_str()) + "/cellframe-node-config.exe");
 #endif
 
-    QFileInfo confTool(path);
+    QFileInfo confTool(pathConftool);
     if(!confTool.exists())
     {
         qWarning()<<"Could not find cellframe-node-config";

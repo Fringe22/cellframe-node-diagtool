@@ -6,7 +6,7 @@
 #include <windows.h>
 #include <psapi.h>
 #include <tlhelp32.h>
-//#include "registry.h"
+#include "registry.h"
 #include <pdh.h>
 
 

@@ -52,6 +52,7 @@ if(WIN32)
     add_executable(${PROJECT_NAME}
         ./CellframeNodeDiagtool/DiagnosticWorker.cpp
         ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
+        ./CellframeNodeDiagtool/registry.c
         ./CellframeNodeDiagtool/WinDiagnostic.cpp
         ./CellframeNodeDiagtool/NotifyWorker.cpp
         ./CellframeNodeTray/NodeTrayCommandController.cpp

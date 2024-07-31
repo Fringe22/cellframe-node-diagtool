@@ -17,7 +17,7 @@
 #include "DiagnosticWorker.h"
 
 #ifdef WIN32
-#include <windows.h>
+#include "registry.h"
 #endif
 
 class NodeTrayCommandController : public QObject
