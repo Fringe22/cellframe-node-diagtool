@@ -4,7 +4,7 @@
 #include "AbstractDiagnostic.h"
 
 #include <windows.h>
-
+#include <tlhelp32.h>
 
 enum PLATFORM { WINNT1, WIN2K_XP1, WIN9X1, UNKNOWN1 };
 
