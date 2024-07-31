@@ -4,6 +4,7 @@
 #include "registry.h"
 #include <pdh.h>
 #include <windows.h>
+#include <tlhelp32.h>
 
 WinDiagnostic::WinDiagnostic(AbstractDiagnostic *parent)
     : AbstractDiagnostic{parent}
