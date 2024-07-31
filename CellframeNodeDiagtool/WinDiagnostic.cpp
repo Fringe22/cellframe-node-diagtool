@@ -170,10 +170,7 @@ QJsonObject WinDiagnostic::get_process_info(int totalRam)
     QString proc_name = "cellframe-node.exe";
     while (hResult) {
         // if we find the process: return process ID
-
-        std::wstring string(pe.szExeFile);
-        std::string str(string.begin(), string.end());
-        QString s = QString::fromStdString(str);
+        QString s = QString::fromStdString(pe.szExeFile);
 
 
         if(!proc_name.compare(s)){
