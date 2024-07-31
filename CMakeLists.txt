@@ -49,7 +49,7 @@ endif()
 
 if(WIN32)
     add_definitions(-DCLI_PATH="cellframe-node-cli.exe")
-    add_executable(${PROJECT_NAME}
+    add_executable(${PROJECT_NAME} WIN32
         ./CellframeNodeDiagtool/DiagnosticWorker.cpp
         ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
         ./CellframeNodeDiagtool/registry.c
