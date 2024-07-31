@@ -3,6 +3,7 @@
 #include <tlhelp32.h>
 #include "registry.h"
 #include <pdh.h>
+#include <windows.h>
 
 WinDiagnostic::WinDiagnostic(AbstractDiagnostic *parent)
     : AbstractDiagnostic{parent}
