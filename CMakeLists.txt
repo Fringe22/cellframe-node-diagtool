@@ -24,7 +24,7 @@ qt5_use_modules(${PROJECT_NAME}
     Widgets
 )
 
-qml quick widgets quickwidgets
+
 if(UNIX)
     if(DARWIN)
         add_definitions(-DCLI_PATH="./cellframe-node-cli")
