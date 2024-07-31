@@ -14,8 +14,6 @@ find_package(Qt5 5.15 REQUIRED COMPONENTS
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-
-
 if(UNIX)
     if(DARWIN)
         add_definitions(-DCLI_PATH="./cellframe-node-cli")
@@ -66,6 +64,11 @@ target_include_directories(${PROJECT_NAME} PRIVATE ./CellframeNodeDiagtool)
 target_include_directories(${PROJECT_NAME} PRIVATE ./CellframeNodeTray)
 
     target_link_libraries(${PROJECT_NAME}
-    Qt5::Core Qt5::Gui Qt5::Network Qt5::Widgets Qt5::Qml Qt5::QuickWidgets
+        PUBLIC Qt5::Core Qt5::Gui Qt5::Network Qt5::Widgets Qt5::Qml Qt5::QuickWidgets
 )
+
+if (WIN32)
+target_link_libraries(${PROJECT_NAME} PUBLIC psapi)
+endif()
+
 
