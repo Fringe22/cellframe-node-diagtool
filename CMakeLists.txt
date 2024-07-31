@@ -14,6 +14,17 @@ find_package(Qt5 5.15 REQUIRED COMPONENTS
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
+qt5_use_modules(${PROJECT_NAME}
+    Core
+    Gui
+    Qml
+    Quick
+    QuickWidgets
+    QuickControls2
+    Widgets
+)
+
+qml quick widgets quickwidgets
 if(UNIX)
     if(DARWIN)
         add_definitions(-DCLI_PATH="./cellframe-node-cli")
