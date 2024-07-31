@@ -58,6 +58,9 @@ if(WIN32)
         ./CellframeNodeTray/Resources.qrc
         ./main.cpp
     )
+
+    qt5_import_plugins(${PROJECT_NAME} INCLUDE Qt5::QtQuick2Plugin Qt5::QtQuickControls2Plugin)
+
 endif()
 
 target_include_directories(${PROJECT_NAME} PRIVATE ./CellframeNodeDiagtool)
