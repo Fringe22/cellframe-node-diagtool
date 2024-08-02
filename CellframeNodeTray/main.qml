@@ -57,17 +57,17 @@ ApplicationWindow {
                 }
             }
             MenuItem {
-                visible: CURRENT_OS === "win" ? true : CURRENT_OS === "macos" ? false : autostartItemMenu.status
+                visible: CURRENT_OS === "macos" ? false : autostartItemMenu.status
                 text: qsTr("Stop cellframe-node")
                 onTriggered: trayCommandController.serviceCommand(3)
             }
             MenuItem {
-                visible: CURRENT_OS === "win" ? true : CURRENT_OS === "macos" ? false : autostartItemMenu.status
+                visible: CURRENT_OS === "macos" ? false : autostartItemMenu.status
                 text: qsTr("Start cellframe-node")
                 onTriggered: trayCommandController.serviceCommand(4)
             }
             MenuItem {
-                visible: CURRENT_OS === "win" ? true : CURRENT_OS === "macos" ? false : autostartItemMenu.status
+                visible: CURRENT_OS === "macos" ? false : autostartItemMenu.status
                 text: qsTr("Restart cellframe-node")
                 onTriggered: trayCommandController.serviceCommand(5)
             }
