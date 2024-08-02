@@ -253,7 +253,7 @@ QString NodeTrayCommandController::getConfigPath()
     std::wstring path;
     GetStringRegKey(hKey, L"Common Documents", path, L"");
     std::string stdpath(path.begin(),path.end());
-    return QString::fromWCharArray(path.c_str());
+    return QString(QString::fromWCharArray(path.c_str()) + "/cellframe-node");
 #endif
 }
 
