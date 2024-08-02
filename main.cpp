@@ -64,7 +64,18 @@ QString getDesctopSession()
 int main(int argc, char *argv[])
 {
 
-qSetMessagePattern("%{type} %{if-category}%{category}: %{endif}%{function}: %{message}");
+    qSetMessagePattern(QLatin1String(
+        "[%{time h:mm:ss}] "
+        "%{if-debug}\x1b[36m[DBG]\x1b[37m%{endif}"
+        "%{if-info}\x1b[32m[INF]\x1b[37m%{endif}"
+        "%{if-warning}\x1b[35m[WRN]\x1b[37m%{endif}"
+        "%{if-critical}\x1b[31m[CRT]\x1b[37m%{endif}"
+        "%{if-fatal}\x1b[1;31m[FATAL]\x1b[37m%{endif}"
+      //"%{appname} %{pid} %{threadid} "
+      //"%{file}:%{line} %{function} "
+        " %{if-category}%{category} %{endif}%{message}"
+        "\x1b[0m"
+    ));
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);

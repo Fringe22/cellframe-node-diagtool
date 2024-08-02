@@ -1,8 +1,5 @@
 #include "DiagnosticWorker.h"
-#include <QNetworkAccessManager>
-#include <QHttpPart>
-#include <QHttpMultiPart>
-#include <QNetworkReply>
+
 
 static QString group = "global.users.statistic";
 
@@ -21,6 +18,12 @@ DiagnosticWorker::~DiagnosticWorker()
 
 void DiagnosticWorker::init()
 {
+    m_urls = QStringList()<<"https://telemetry.cellframe.net/diag_report"<< "https://engine-minkowski.kelvpn.com/diag_report";
+    m_netMngr = new QNetworkAccessManager(this);
+    connect(m_netMngr, &QNetworkAccessManager::finished, this, [=](QNetworkReply*r) {
+        qDebug() <<"Data sent. " << r->error();
+    });
+
     s_uptime_timer = new QTimer(this);
     connect(s_uptime_timer, &QTimer::timeout,
             this, &DiagnosticWorker::slot_uptime,
@@ -137,15 +140,9 @@ void DiagnosticWorker::slot_uptime()
 
 void DiagnosticWorker::write_data(QJsonDocument data)
 {
-    QStringList urls = {"https://telemetry.cellframe.net/diag_report", "https://engine-minkowski.kelvpn.com/diag_report"};
-    for (auto url_s : urls)
+    for (auto url_s : m_urls)
     {
         QUrl url = QUrl(url_s);
-
-        QNetworkAccessManager * mgr = new QNetworkAccessManager(this);
-
-        connect(mgr, &QNetworkAccessManager::finished, this, [=](QNetworkReply*r) {qDebug() << "data sent " << urls << " " << r->error();});
-        connect(mgr,SIGNAL(finished(QNetworkReply*)),mgr,  SLOT(deleteLater()));
 
         auto req = QNetworkRequest(url);
         req.setHeader(QNetworkRequest::ContentTypeHeader,"application/x-www-form-urlencoded");
@@ -153,7 +150,7 @@ void DiagnosticWorker::write_data(QJsonDocument data)
         QJsonObject obj = data.object();
         obj.insert("mac",key);
         data.setObject(obj);
-        mgr->post(req, data.toJson());
+        m_netMngr->post(req, data.toJson());
+        qDebug()<<"Post request by url: " << url.toString();
     }
-
 }

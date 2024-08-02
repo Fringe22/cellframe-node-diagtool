@@ -9,6 +9,11 @@
 #include <QDesktopServices>
 #include <QSettings>
 
+#include <QNetworkAccessManager>
+#include <QHttpPart>
+#include <QHttpMultiPart>
+#include <QNetworkReply>
+
 #include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -55,6 +60,9 @@ private:
     QString s_uptime{"00:00:00"};
 
     QJsonDocument m_lastSendedPack;
+
+    QStringList m_urls;
+    QNetworkAccessManager *m_netMngr;
 
     bool m_initStatus{false};
     bool m_isSendData{true};
