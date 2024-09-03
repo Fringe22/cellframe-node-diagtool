@@ -9,17 +9,13 @@
 #include <QDesktopServices>
 #include <QSettings>
 
-#include <QNetworkAccessManager>
-#include <QHttpPart>
-#include <QHttpMultiPart>
-#include <QNetworkReply>
-
 #include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "NotifyWorker.h"
+#include "DiagDataSendingWorker.h"
 
 #ifdef Q_OS_LINUX
     #include "LinuxDiagnostic.h"
@@ -61,8 +57,7 @@ private:
 
     QJsonDocument m_lastSendedPack;
 
-    QStringList m_urls;
-    QNetworkAccessManager *m_netMngr;
+    DiagDataSendingWorker *s_diagDataWorker;
 
     bool m_initStatus{false};
     bool m_isSendData{true};
