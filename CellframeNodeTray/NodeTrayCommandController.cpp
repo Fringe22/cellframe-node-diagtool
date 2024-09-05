@@ -265,7 +265,7 @@ void NodeTrayCommandController::showMessage(const QString msg, const QMessageBox
 //    msgBox.setIcon(icn);
 //    msgBox.exec();
 
-    emit sigShowMessage("Celflrame Node Tray",msg);
+    emit sigShowMessage("Cellframe Node Tray",msg);
 }
 
 #ifdef WIN32

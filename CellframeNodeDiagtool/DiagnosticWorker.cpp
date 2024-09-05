@@ -18,11 +18,7 @@ DiagnosticWorker::~DiagnosticWorker()
 
 void DiagnosticWorker::init()
 {
-    m_urls = QStringList()<<"https://telemetry.cellframe.net/diag_report"<< "https://engine-minkowski.kelvpn.com/diag_report";
-    m_netMngr = new QNetworkAccessManager(this);
-    connect(m_netMngr, &QNetworkAccessManager::finished, this, [=](QNetworkReply*r) {
-        qDebug() <<"Data sent. " << r->error();
-    });
+    s_diagDataWorker = new DiagDataSendingWorker();
 
     s_uptime_timer = new QTimer(this);
     connect(s_uptime_timer, &QTimer::timeout,
@@ -130,27 +126,10 @@ void DiagnosticWorker::slot_diagnostic_data(QJsonDocument data)
     data.setObject(obj);
     m_lastSendedPack = data;
 
-    write_data(data);
+    s_diagDataWorker->sendData(data, m_diagnostic->s_mac.toString());
 }
 
 void DiagnosticWorker::slot_uptime()
 {
     s_uptime = m_diagnostic->get_uptime_string(s_elapsed_timer->elapsed()/1000);
-}
-
-void DiagnosticWorker::write_data(QJsonDocument data)
-{
-    for (auto url_s : m_urls)
-    {
-        QUrl url = QUrl(url_s);
-
-        auto req = QNetworkRequest(url);
-        req.setHeader(QNetworkRequest::ContentTypeHeader,"application/x-www-form-urlencoded");
-        QString key = m_diagnostic->s_mac.toString();
-        QJsonObject obj = data.object();
-        obj.insert("mac",key);
-        data.setObject(obj);
-        m_netMngr->post(req, data.toJson());
-        qDebug()<<"Post request by url: " << url.toString();
-    }
 }

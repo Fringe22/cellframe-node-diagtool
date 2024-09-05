@@ -21,6 +21,7 @@ if(UNIX)
         add_definitions(-DCLI_PATH="./cellframe-node-cli")
         add_executable(${PROJECT_NAME}
             ./CellframeNodeDiagtool/DiagnosticWorker.cpp
+            ./CellframeNodeDiagtool/DiagDataSendingWorker.cpp
             ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
             ./CellframeNodeDiagtool/MacDiagnostic.cpp
             ./CellframeNodeDiagtool/NotifyWorker.cpp
@@ -35,6 +36,7 @@ if(UNIX)
         add_definitions(-DCLI_PATH="/opt/cellframe-node/bin/cellframe-node-cli")
         add_executable(${PROJECT_NAME}
             ./CellframeNodeDiagtool/DiagnosticWorker.cpp
+            ./CellframeNodeDiagtool/DiagDataSendingWorker.cpp
             ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
             ./CellframeNodeDiagtool/LinuxDiagnostic.cpp
             ./CellframeNodeDiagtool/NotifyWorker.cpp
@@ -51,6 +53,7 @@ if(WIN32)
     add_definitions(-DCLI_PATH="cellframe-node-cli.exe")
     add_executable(${PROJECT_NAME} WIN32
         ./CellframeNodeDiagtool/DiagnosticWorker.cpp
+        ./CellframeNodeDiagtool/DiagDataSendingWorker.cpp
         ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
         ./CellframeNodeDiagtool/registry.c
         ./CellframeNodeDiagtool/WinDiagnostic.cpp
