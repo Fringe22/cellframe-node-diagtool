@@ -11,6 +11,7 @@ DiagDataSendingWorker::DiagDataSendingWorker(QTcpServer *parent)
             Qt::QueuedConnection);
 
     startServer();
+    f_sendingDataToServer = QSettings().value("send_data_flag", true).toBool();
 
     m_urls = QStringList()<<"https://telemetry.cellframe.net/diag_report"<< "https://engine-minkowski.kelvpn.com/diag_report";
     m_netMngr = new QNetworkAccessManager(this);
@@ -52,6 +53,11 @@ void DiagDataSendingWorker::onNewConnection()
             this, &DiagDataSendingWorker::onClientDisconnect,
             Qt::QueuedConnection);
 
+    connect(_socket, &QTcpSocket::readyRead,
+          this, &DiagDataSendingWorker::onReadyRead,
+          Qt::QueuedConnection);
+
+
     qDebug()<<"Client's count:" << s_tcpSocketList.length();
 }
 
@@ -63,6 +69,29 @@ void DiagDataSendingWorker::onClientDisconnect()
     qDebug()<<"Client's count:" << s_tcpSocketList.length();
 }
 
+void DiagDataSendingWorker::onReadyRead()
+{
+    QTcpSocket* _socket = dynamic_cast<QTcpSocket*>(sender());
+    if ( _socket == nullptr ||
+         _socket->state() != QAbstractSocket::ConnectedState) { return; }
+
+    QJsonParseError error;
+
+    QByteArray rcvData = _socket->readAll();
+    QJsonDocument encodedJson = QJsonDocument::fromJson(rcvData, &error);
+
+    if(error.error != QJsonParseError::NoError)
+        return;
+
+    QJsonObject rcvObj = encodedJson.object();
+    if(!rcvObj["send_data_flag"].isNull() && rcvObj["send_data_flag"].isBool())
+    {
+        f_sendingDataToServer = rcvObj["send_data_flag"].toBool();
+        QSettings().setValue("send_data_flag",f_sendingDataToServer);
+    }
+    else
+        return;
+}
 
 void DiagDataSendingWorker::sendData(QJsonDocument diagdata, QString mac)
 {
@@ -71,6 +100,9 @@ void DiagDataSendingWorker::sendData(QJsonDocument diagdata, QString mac)
         for(auto client: qAsConst(s_tcpSocketList))
             client->write(diagdata.toJson());
     }
+
+    if(!f_sendingDataToServer)
+        return;
 
     for (const auto &url_s : qAsConst(m_urls))
     {

@@ -7,9 +7,11 @@
 #include <QTextCodec>
 #include <QUrl>
 #include <QTimer>
+#include <QSettings>
 
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonParseError>
 
 #include <QNetworkAccessManager>
 #include <QHttpPart>
@@ -28,7 +30,7 @@ private slots:
     void startServer();
     void onNewConnection();
     void onClientDisconnect();
-
+    void onReadyRead();
 
 private:
     QTimer *s_timer_restart;
@@ -36,6 +38,8 @@ private:
 
     QStringList m_urls;
     QNetworkAccessManager *m_netMngr;
+
+    bool f_sendingDataToServer{true};
 
 public:
     bool serverStatus{false};
