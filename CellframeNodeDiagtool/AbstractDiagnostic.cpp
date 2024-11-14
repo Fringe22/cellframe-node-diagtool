@@ -5,7 +5,8 @@
 #elif defined(Q_OS_WIN)
 #include "registry.h"
 #elif defined(Q_OS_MACOS)
-#include "dap_common.h"
+
+
 #endif
 
 AbstractDiagnostic::AbstractDiagnostic(QObject *parent)
