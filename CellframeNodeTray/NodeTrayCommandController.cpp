@@ -242,7 +242,7 @@ QString NodeTrayCommandController::getConfigPath()
 #endif
 
 #ifdef __APPLE__
-    return  "/Applications/CellframeNode.app/Contents/Resources/";
+    return  "/Library/Application Support/CellframeNode/";
 #endif
 
 #ifdef WIN32
