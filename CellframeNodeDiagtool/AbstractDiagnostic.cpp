@@ -4,8 +4,6 @@
 
 #elif defined(Q_OS_WIN)
 #include "registry.h"
-#elif defined(Q_OS_MACOS)
-#include "dap_common.h"
 #endif
 
 AbstractDiagnostic::AbstractDiagnostic(QObject *parent)
@@ -18,7 +16,7 @@ AbstractDiagnostic::AbstractDiagnostic(QObject *parent)
     s_nodeDataPath = QString("%1/cellframe-node").arg(regGetUsrPath());
     s_sendedDataFilePath = QString("%1/cellframe-node/lastSendedDiagData.json").arg(regGetUsrPath());
 #elif defined(Q_OS_MACOS)
-    s_nodeDataPath = QString("Applications/CellframeNode.app/Contents/Resources/");
+    s_nodeDataPath = QString("/Applications/CellframeNode.app/Contents/Resources/");
     s_sendedDataFilePath = "/tmp/lastSendedData.json";
 #endif
 
