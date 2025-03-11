@@ -55,34 +55,6 @@ void DiagnosticWorker::init()
     emit sigInitStatusChanged(m_initStatus);
 }
 
-void DiagnosticWorker::switchSendData()
-{
-    m_isSendData = !m_isSendData;
-
-    if(!m_isSendData)
-        m_diagnostic->stop_diagnostic();
-    else
-        m_diagnostic->start_diagnostic();
-
-    QSettings().setValue("diag_send_data", m_isSendData);
-
-    emit sigSendDataStatusChanged(m_isSendData);
-}
-
-void DiagnosticWorker::openConfigFile()
-{
-    QDesktopServices::openUrl(m_diagnostic->s_jsonFilePath);
-}
-
-void DiagnosticWorker::getSendedData()
-{
-    QFile sndData(m_diagnostic->s_sendedDataFilePath);
-    sndData.open(QIODevice::WriteOnly);
-    sndData.write(m_lastSendedPack.toJson());
-
-    QDesktopServices::openUrl(m_diagnostic->s_sendedDataFilePath);
-}
-
 DiagnosticWorker &DiagnosticWorker::getInstance()
 {
     static DiagnosticWorker instance;

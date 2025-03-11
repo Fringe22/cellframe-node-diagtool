@@ -53,7 +53,11 @@ private:
     QByteArrayList jsonListFromData(QByteArray data);
 
     void procNotifyData(const QJsonObject &rcvObj);
+
+    bool initConfTool();
+    QString getConfigPath();
 private:
+    QString m_configDir;
     QString m_configWorkerPath;
     QIODevice *m_socket;
     QString m_listenPath;

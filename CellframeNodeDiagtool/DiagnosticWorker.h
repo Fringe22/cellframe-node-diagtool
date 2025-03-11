@@ -6,7 +6,6 @@
 #include <QElapsedTimer>
 #include <QSettings>
 #include <QThread>
-#include <QDesktopServices>
 #include <QSettings>
 
 #include <unistd.h>
@@ -38,12 +37,6 @@ public:
     static DiagnosticWorker &getInstance();
 
     void init();
-
-    Q_INVOKABLE bool getInitStatus(){return m_initStatus;}
-    Q_INVOKABLE bool getSendDataStatus(){return m_isSendData;}
-    Q_INVOKABLE void switchSendData();
-    Q_INVOKABLE void openConfigFile();
-    Q_INVOKABLE void getSendedData();
 
 private:
     QString m_node_version{""};
