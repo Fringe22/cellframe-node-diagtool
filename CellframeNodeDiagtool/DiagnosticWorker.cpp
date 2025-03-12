@@ -115,7 +115,7 @@ void DiagnosticWorker::slot_diagnostic_data(QJsonDocument data)
 
 void DiagnosticWorker::slot_notify_data(QJsonDocument notifyData, QString notifyUrl)
 {
-    s_diagDataWorker->sendData(notifyData, notifyUrl);
+    s_diagDataWorker->sendNotifyData(notifyData, notifyUrl);
 }
 
 void DiagnosticWorker::slot_uptime()
