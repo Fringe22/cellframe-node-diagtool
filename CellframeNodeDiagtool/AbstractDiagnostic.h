@@ -20,12 +20,18 @@
 #include <QDir>
 #include <QNetworkInterface>
 
+#include "DiagDataManager.h"
+
 class AbstractDiagnostic : public QObject
 {
     Q_OBJECT
 public:
     explicit AbstractDiagnostic(QObject * parent = nullptr);
     ~AbstractDiagnostic();
+
+private:
+    QByteArray fillDiagData();
+    int s_timeout{1000};
 
 public:
     void start_diagnostic();
@@ -35,6 +41,11 @@ public:
     QString get_uptime_string(long sec);
     QString get_memory_string(long num);
     QJsonValue get_mac();
+
+    virtual QJsonObject get_sys_info() = 0;
+    virtual QJsonObject get_disk_info() = 0;
+    virtual QJsonObject get_process_info(long proc_id = 0, int totalRam = 0) = 0;
+    virtual long get_pid(){return 0;}
 
     QJsonDocument get_full_info(){return s_full_info;}
 
@@ -52,9 +63,14 @@ public:
     QJsonArray get_nodelist(QString net);
     QJsonObject get_balancer_links(QString net);
 
+    int getTimeout(){return s_timeout;}
+
+public slots:
+    void info_update();
+
 public:
     QTimer * s_timer_update;
-    int s_timeout{1000};
+
     QJsonDocument s_full_info;
     QJsonValue s_mac;
     bool s_node_status{false};

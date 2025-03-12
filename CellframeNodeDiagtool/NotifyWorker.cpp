@@ -1,5 +1,6 @@
 #include "NotifyWorker.h"
 #include <QDir>
+#include "DiagDataManager.h"
 
 #ifdef WIN32
 #include "registry.h"
@@ -67,8 +68,6 @@ QString NotifyWorker::getConfigPath()
 #endif
 }
 
-
-
 QByteArrayList NotifyWorker::jsonListFromData(QByteArray data)
 {
     return data.split('\x00');
@@ -76,6 +75,16 @@ QByteArrayList NotifyWorker::jsonListFromData(QByteArray data)
 
 NotifyWorker::NotifyWorker(QObject *parent)
     :QObject(parent)
+{
+}
+
+NotifyWorker::~NotifyWorker()
+{
+    delete m_initTimer;
+    delete m_reconnectTimer;
+}
+
+void NotifyWorker::run()
 {
     if(initConfTool())
     {
@@ -95,12 +104,6 @@ NotifyWorker::NotifyWorker(QObject *parent)
         }
     }
     m_statusInitWatcher = false;
-}
-
-NotifyWorker::~NotifyWorker()
-{
-    delete m_initTimer;
-    delete m_reconnectTimer;
 }
 
 QVariant NotifyWorker::readConfig(QString filename, QString section, QString param, QVariant defaultValue)
@@ -243,6 +246,27 @@ void NotifyWorker::socketReadyRead()
 
         if(reply.object()["class"].toString() == "chain_init")
             procNotifyData(reply.object());
+
+        QJsonArray notifyUrlsArray = DiagDataManager::getInstance().getValueByKey("notify_urls").toJsonArray();
+
+        for (const QJsonValue& notifyUrl : qAsConst(notifyUrlsArray))
+        {
+            if (notifyUrl.isObject())
+            {
+                QJsonArray filtersArray = notifyUrl.toObject()["filters"].toArray();
+
+                for (const QJsonValue& filter : qAsConst(filtersArray))
+                {
+                    if (filter.isObject() && filter.toObject().contains("class"))
+                    {
+                        if (reply["class"].toString() == filter.toObject()["class"].toString())
+                        {
+                            emit rcvNotifyData(reply, notifyUrl.toObject()["url"].toString());
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

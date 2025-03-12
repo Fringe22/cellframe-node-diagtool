@@ -1,5 +1,5 @@
 #include "DiagnosticWorker.h"
-
+#include "DiagDataManager.h"
 
 static QString group = "global.users.statistic";
 
@@ -40,13 +40,18 @@ void DiagnosticWorker::init()
     m_notifyWorker = new NotifyWorker();
     m_notifyWorker->rcvNetObj(m_diagnostic->roles_processing());
 
-
     connect(m_diagnostic, &AbstractDiagnostic::data_updated,
             this, &DiagnosticWorker::slot_diagnostic_data,
             Qt::QueuedConnection);
 
+    connect(m_notifyWorker, &NotifyWorker::rcvNotifyData,
+            this, &DiagnosticWorker::slot_notify_data,
+            Qt::QueuedConnection);
+
+    m_notifyWorker->run();
+
     m_diagnostic->start_diagnostic();
-    m_diagnostic->set_timeout(3000); //30 sec
+    m_diagnostic->set_timeout(DiagDataManager::getInstance().getValueByKey("send_data_delay").toInt());
 
     m_isSendData = QSettings().value("diag_send_data", "1").toInt();
 
@@ -63,6 +68,10 @@ DiagnosticWorker &DiagnosticWorker::getInstance()
 
 void DiagnosticWorker::slot_diagnostic_data(QJsonDocument data)
 {
+    if(m_diagnostic->getTimeout() != DiagDataManager::getInstance().getValueByKey("send_data_delay").toInt())
+    {
+        m_diagnostic->set_timeout(DiagDataManager::getInstance().getValueByKey("send_data_delay").toInt());
+    }
     //insert uptime dashboard and more into system info
     QJsonObject obj = data.object();
     QJsonObject system = data["system"].toObject();
@@ -92,8 +101,6 @@ void DiagnosticWorker::slot_diagnostic_data(QJsonDocument data)
                 m_node_version = result.split('\n', QString::SkipEmptyParts).first().trimmed();
             }
         }
-
-
         m_notifyWorker->nodeIsOnline();
     }
 
@@ -104,6 +111,11 @@ void DiagnosticWorker::slot_diagnostic_data(QJsonDocument data)
     m_lastSendedPack = data;
 
     s_diagDataWorker->sendData(data, m_diagnostic->s_mac.toString());
+}
+
+void DiagnosticWorker::slot_notify_data(QJsonDocument notifyData, QString notifyUrl)
+{
+    s_diagDataWorker->sendData(notifyData, notifyUrl);
 }
 
 void DiagnosticWorker::slot_uptime()

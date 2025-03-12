@@ -43,6 +43,7 @@ if(UNIX)
             ./CellframeNodeDiagtool/LinuxDiagnostic.cpp
             ./CellframeNodeDiagtool/NotifyWorker.cpp
             ./main.cpp
+            CellframeNodeDiagtool/DiagDataManager.h CellframeNodeDiagtool/DiagDataManager.cpp
         )
     endif()
 

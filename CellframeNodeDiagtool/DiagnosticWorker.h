@@ -57,6 +57,7 @@ private:
 
 private slots:
     void slot_diagnostic_data(QJsonDocument);
+    void slot_notify_data(QJsonDocument,QString);
     void slot_uptime();
 
 private:

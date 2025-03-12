@@ -28,9 +28,6 @@ private:
     //cpu
     float calculate_cpu_load(unsigned long long idleTick, unsigned long long totakTicks );
 
-private slots:
-    void info_update();
-
 };
 
 #endif // MACDIAGNOSTIC_H

@@ -31,18 +31,16 @@ public:
     explicit LinuxDiagnostic(AbstractDiagnostic * parent = nullptr);
 
 private:
-    QJsonObject get_sys_info();
+    QJsonObject get_sys_info()  override;
+    QJsonObject get_process_info(long pid, int totalRam) override;
+    QJsonObject get_disk_info()  override;
+    long get_pid() override;
+
     bool get_cpu_times(size_t &idle_time, size_t &total_time);
     std::vector<size_t> get_cpu_times();
-    long get_pid();
     QString get_running(char* pid);
     QString get_proc_path(long pid);
-    QJsonObject get_process_info(long pid, int totalRam);
-    QJsonObject get_disk_info();
 
-
-private slots:
-    void info_update();
 
 private:
     size_t previous_idle_time{0}, previous_total_time{0};

@@ -21,6 +21,8 @@ public:
     explicit NotifyWorker(QObject *parent = nullptr);
     ~NotifyWorker();
 
+    void run();
+
     bool initWatcher();
 
     const QString& getSocketState() const {return m_socketState;}
@@ -47,6 +49,7 @@ public slots:
 
 signals:
     void changeConnectState(QString);
+    void rcvNotifyData(QJsonDocument,QString);
 
 private:
     void reconnectFunc();
