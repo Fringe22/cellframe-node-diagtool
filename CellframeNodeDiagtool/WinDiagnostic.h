@@ -28,7 +28,6 @@ private:
 
 private slots:
     void refresh_win_snapshot();
-    void info_update();
 };
 
 #endif  // WINDIAGNOSTIC_H

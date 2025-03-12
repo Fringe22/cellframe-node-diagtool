@@ -1,4 +1,5 @@
 #include "AbstractDiagnostic.h"
+#include "DiagDataManager.h"
 
 #ifdef Q_OS_LINUX
 
@@ -9,27 +10,9 @@
 AbstractDiagnostic::AbstractDiagnostic(QObject *parent)
     :QObject(parent)
 {
-#ifdef Q_OS_LINUX
-    s_nodeDataPath = "/opt/cellframe-node";
-    s_sendedDataFilePath = "/tmp/lastSendedData.json";
-#elif defined(Q_OS_WIN)
-    s_nodeDataPath = QString("%1/cellframe-node").arg(regGetUsrPath());
-    s_sendedDataFilePath = QString("%1/cellframe-node/lastSendedDiagData.json").arg(regGetUsrPath());
-#elif defined(Q_OS_MACOS)
-    s_nodeDataPath = QString("/Applications/CellframeNode.app/Contents/Resources/");
-    s_sendedDataFilePath = "/tmp/lastSendedData.json";
-#endif
-
-    s_jsonFilePath = QString("%1/etc/diagdata.json").arg(s_nodeDataPath);
-
-    QFile config_file(s_jsonFilePath);
-    if(!config_file.exists())
-    {
-        config_file.open(QIODevice::WriteOnly);
-        QJsonObject obj{{"category","other"}};
-        config_file.write(QJsonDocument(obj).toJson());
-        config_file.close();
-    }
+    DiagDataManager * diagdataMngr = &DiagDataManager::getInstance();
+    s_nodeDataPath = diagdataMngr->getNodeDataPath();
+    s_jsonFilePath = diagdataMngr->getJsonFilePath();
 
     s_timer_update = new QTimer();
     s_mac = get_mac();
@@ -74,6 +57,56 @@ QJsonValue AbstractDiagnostic::get_mac()
     }
 
     return MAC;
+}
+
+void AbstractDiagnostic::info_update()
+{
+    if(DiagDataManager::getInstance().getValueByKey("enabled").toBool()) //isEnabled
+    {
+        QJsonObject proc_info;
+        QJsonObject sys_info;
+        QJsonObject cli_info;
+        QJsonObject full_info;
+
+        QJsonObject allowedData = DiagDataManager::getInstance().getValueByKey("allowed_data").toJsonObject();
+
+        sys_info = get_sys_info();
+        sys_info.insert("mac", s_mac);
+#ifdef Q_OS_LINUX
+        sys_info.insert("disk", get_disk_info());
+#endif
+        QFile file(s_jsonFilePath);
+        if(file.open(QIODevice::ReadOnly | QIODevice::Text))
+        {
+            QJsonParseError err;
+            QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &err);
+            file.close();
+
+            if(err.error == QJsonParseError::NoError && !doc.isEmpty())
+                sys_info.insert("data", doc.object());
+            else
+                qWarning()<<err.errorString();
+        }
+
+        QJsonObject obj = sys_info["memory"].toObject();
+        int mem = obj["total"].toInt();
+
+        proc_info = get_process_info(get_pid(), mem);
+
+        if(allowedData["roles"].toBool()) proc_info.insert("roles", roles_processing());
+        if(allowedData["system"].toBool()) full_info.insert("system", sys_info);
+        if(allowedData["process"].toBool()) full_info.insert("process", proc_info);
+
+        if(s_node_status && allowedData["cli_data"].toBool())
+        {
+            cli_info = get_cli_info();
+            full_info.insert("cli_data", cli_info);
+        }
+
+        s_full_info.setObject(full_info);
+
+        emit data_updated(s_full_info);
+    }
 }
 
 QString AbstractDiagnostic::get_uptime_string(long sec)

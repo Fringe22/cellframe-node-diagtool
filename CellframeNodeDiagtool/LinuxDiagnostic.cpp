@@ -10,60 +10,6 @@ LinuxDiagnostic::LinuxDiagnostic(AbstractDiagnostic *parent)
             Qt::QueuedConnection);
 }
 
-
-void LinuxDiagnostic::info_update(){
-
-    // QSettings config("/opt/cellframe-node/etc/cellframe-node.cfg",
-    //                    QSettings::IniFormat);
-
-    // bool isEnabled = config.value("Diagnostic/enabled",false).toBool();
-
-    if(true) //isEnabled
-    {
-        QJsonObject proc_info;
-        QJsonObject sys_info;
-        QJsonObject cli_info;
-        QJsonObject full_info;
-
-        sys_info = get_sys_info();
-        sys_info.insert("mac", s_mac);
-        sys_info.insert("disk", get_disk_info());
-
-        QFile file(s_jsonFilePath);
-        if(file.open(QIODevice::ReadOnly | QIODevice::Text))
-        {
-            QJsonParseError err;
-            QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &err);
-            file.close();
-
-            if(err.error == QJsonParseError::NoError && !doc.isEmpty())
-                sys_info.insert("data", doc.object());
-            else
-                qWarning()<<err.errorString();
-        }
-
-        QJsonObject obj = sys_info["memory"].toObject();
-        int mem = obj["total"].toInt();
-
-        proc_info = get_process_info(get_pid(), mem);
-        proc_info.insert("roles", roles_processing());
-
-        if(s_node_status)
-        {
-            cli_info = get_cli_info();
-            full_info.insert("cli_data", cli_info);
-        }
-
-
-        full_info.insert("system", sys_info);
-        full_info.insert("process", proc_info);
-
-        s_full_info.setObject(full_info);
-
-        emit data_updated(s_full_info);
-    }
-}
-
 QJsonObject LinuxDiagnostic::get_disk_info()
 {
     QString path = "/opt/cellframe-node";
