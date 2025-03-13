@@ -254,6 +254,11 @@ void NotifyWorker::socketReadyRead()
             if (notifyUrl.isObject())
             {
                 QJsonArray filtersArray = notifyUrl.toObject()["filters"].toArray();
+                //empty filer means all
+                if (filtersArray.isEmpty())
+                {
+                    emit rcvNotifyData(reply, notifyUrl.toObject()["url"].toString());
+                }
 
                 for (const QJsonValue& filter : qAsConst(filtersArray))
                 {

@@ -17,7 +17,7 @@ DiagDataManager::DiagDataManager()
     s_nodeDataPath = QString("%1/cellframe-node").arg(regGetUsrPath());
     s_sendedDataFilePath = QString("%1/cellframe-node/lastSendedDiagData.json").arg(regGetUsrPath());
 #elif defined(Q_OS_MACOS)
-    s_nodeDataPath = QString("/Applications/CellframeNode.app/Contents/Resources/");
+    s_nodeDataPath = QString("/Library/Application Support/CellframeNode/");
     s_sendedDataFilePath = "/tmp/lastSendedData.json";
 #endif
 
@@ -42,7 +42,7 @@ QJsonObject DiagDataManager::getConfig()
 }
 
 QJsonObject DiagDataManager::loadConfig()
-{
+{   qDebug() << "loadConfig" << s_jsonFilePath;
     QFile file(s_jsonFilePath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
     {

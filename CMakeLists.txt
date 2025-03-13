@@ -33,6 +33,8 @@ if(UNIX)
             ./CellframeNodeDiagtool/MacDiagnostic.cpp
             ./CellframeNodeDiagtool/NotifyWorker.cpp
             ./main.cpp
+            CellframeNodeDiagtool/DiagDataManager.h CellframeNodeDiagtool/DiagDataManager.cpp
+
         )
     endif()
 
@@ -61,6 +63,8 @@ if(WIN32)
         ./CellframeNodeDiagtool/WinDiagnostic.cpp
         ./CellframeNodeDiagtool/NotifyWorker.cpp
         ./main.cpp
+        CellframeNodeDiagtool/DiagDataManager.h CellframeNodeDiagtool/DiagDataManager.cpp
+
     )
 endif()
 
