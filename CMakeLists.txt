@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.10)
 
 project(cellframe-diagtool)
+set(CMAKE_CXX_STANDARD 17)
+
 
 if(DEFINED ENV{OSXCROSS_HOST})
     message(STATUS "[*] Using OSXCROSS for build (OSXCROSS_HOST is set)")
