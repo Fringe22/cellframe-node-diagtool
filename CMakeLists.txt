@@ -25,7 +25,7 @@ set(CMAKE_AUTORCC ON)
 
 if(UNIX)
     if(DARWIN)
-        add_definitions(-DCLI_PATH="./cellframe-node-cli")
+        add_definitions(-DCLI_PATH="/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-cli")
         add_executable(${PROJECT_NAME}
             ./CellframeNodeDiagtool/DiagnosticWorker.cpp
             ./CellframeNodeDiagtool/DiagDataSendingWorker.cpp

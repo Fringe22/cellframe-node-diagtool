@@ -7,6 +7,7 @@
 #include "registry.h"
 #endif
 
+#include <chrono>
 AbstractDiagnostic::AbstractDiagnostic(QObject *parent)
     :QObject(parent)
 {
@@ -96,13 +97,13 @@ void AbstractDiagnostic::info_update()
         if(allowedData["roles"].toBool()) proc_info.insert("roles", roles_processing());
         if(allowedData["system"].toBool()) full_info.insert("system", sys_info);
         if(allowedData["process"].toBool()) full_info.insert("process", proc_info);
-
+        
         if(s_node_status && allowedData["cli_data"].toBool())
         {
             cli_info = get_cli_info();
             full_info.insert("cli_data", cli_info);
         }
-
+    
         s_full_info.setObject(full_info);
 
         emit data_updated(s_full_info);
@@ -222,8 +223,12 @@ QJsonObject AbstractDiagnostic::get_cli_info()
     for(QString net : networks)
     {
         QJsonObject dataObj;
-
-        dataObj.insert("net_info", get_net_info(net));
+        
+        std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
+        dataObj.insert("net_info", get_net_info(net)); 
+        std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
+        dataObj.insert("response_time", std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
+       
         dataObj.insert("mempool" , get_mempool_count(net));
 //        dataObj.insert("ledger"  , get_ledger_count(net));
         dataObj.insert("blocks"  , get_blocks_count(net));
@@ -241,8 +246,10 @@ QStringList AbstractDiagnostic::get_networks()
     QProcess proc;
     proc.start(QString(CLI_PATH), QStringList()<<"net"<<"list");
     proc.waitForFinished(5000);
-    QString result = proc.readAll();
 
+    qDebug() << "CLI_PATH: "<<CLI_PATH;
+    QString result = proc.readAll();
+    qDebug() << "ASASD result: "<<result;
     QStringList listNetworks;
     result.remove(' ');
     result.remove("\r");
@@ -264,7 +271,6 @@ QJsonObject AbstractDiagnostic::get_net_info(QString net)
     proc.waitForFinished(5000);
     
     QString result = proc.readAll();
-    
     // ---------- Status ----------------
     QRegularExpression rx_state(R"(.*current: ([A-Z,_]+).*)");
     QRegularExpression rx_addr(R"(.*current_addr: (.+))");

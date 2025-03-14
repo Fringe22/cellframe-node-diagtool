@@ -192,6 +192,23 @@ bool NotifyWorker::initWatcher()
 void NotifyWorker::slotError()
 {
     qWarning() << "Notify socket error" << m_socket->errorString();
+    QJsonArray notifyUrlsArray = DiagDataManager::getInstance().getValueByKey("notify_urls").toJsonArray();
+
+    for (const QJsonValue& notifyUrl : qAsConst(notifyUrlsArray))
+    {
+        if (notifyUrl.isObject())
+        {
+            QJsonDocument reply;
+            QJsonObject object
+            {
+                {"class", "notify"},
+                {"status", "disconnected"}
+            };
+            reply.setObject(object);
+            emit rcvNotifyData(reply, notifyUrl.toObject()["url"].toString());
+        }
+
+    }
     reconnectFunc();
 }
 
@@ -208,6 +225,24 @@ void NotifyWorker::socketConnected()
     qInfo() << "Notify socket connected";
     m_reconnectTimer->stop();
     m_socket->waitForReadyRead(4000);
+    QJsonArray notifyUrlsArray = DiagDataManager::getInstance().getValueByKey("notify_urls").toJsonArray();
+
+
+    for (const QJsonValue& notifyUrl : qAsConst(notifyUrlsArray))
+    {
+        if (notifyUrl.isObject())
+        {
+            QJsonDocument reply;
+            QJsonObject object
+            {
+                {"class", "notify"},
+                {"status", "connected"}
+            };
+            reply.setObject(object);
+            emit rcvNotifyData(reply, notifyUrl.toObject()["url"].toString());
+        }
+
+    }
 }
 
 void NotifyWorker::socketDisconnected()
