@@ -103,7 +103,7 @@ void WinDiagnostic::refresh_win_snapshot()
     }
 }
 
-QJsonObject WinDiagnostic::get_process_info(int totalRam)
+QJsonObject WinDiagnostic::get_process_info(long proc_id, int totalRam)
 {
     refresh_win_snapshot();
 
