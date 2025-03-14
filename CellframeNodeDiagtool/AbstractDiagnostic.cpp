@@ -227,7 +227,7 @@ QJsonObject AbstractDiagnostic::get_cli_info()
         std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
         dataObj.insert("net_info", get_net_info(net)); 
         std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
-        dataObj.insert("response_time", std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
+        dataObj.insert("response_time", (int)std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
        
         dataObj.insert("mempool" , get_mempool_count(net));
 //        dataObj.insert("ledger"  , get_ledger_count(net));
