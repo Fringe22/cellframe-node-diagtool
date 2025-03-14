@@ -4,6 +4,7 @@
 #include <QJsonArray>
 #include <QFile>
 #include <QDebug>
+#include "registry.h"
 
 DiagDataManager* DiagDataManager::m_instance = nullptr;
 
