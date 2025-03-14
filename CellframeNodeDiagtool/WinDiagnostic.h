@@ -14,8 +14,10 @@ public:
     explicit WinDiagnostic(AbstractDiagnostic* parent = nullptr);
 
 private:
-    QJsonObject get_sys_info() override;
-    QJsonObject get_process_info(long pid, int totalRam) override;
+    QJsonObject get_sys_info();
+    QJsonObject get_process_info(long pid, int totalRam);
+    QJsonObject get_disk_info(){return QJsonObject();}
+    long get_pid(){return 0;}
 
     long get_memory_size(HANDLE hProc);
     ULONGLONG ft2ull(FILETIME &ft);
