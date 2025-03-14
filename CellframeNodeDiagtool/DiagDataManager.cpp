@@ -5,6 +5,12 @@
 #include <QFile>
 #include <QDebug>
 #ifdef Q_OS_WIN
+#include <psapi.h>
+#include <tlhelp32.h>
+#include "registry.h"
+#include <pdh.h>
+#include <windows.h>
+#include <tlhelp32.h>
 #include "registry.h"
 #endif
 
