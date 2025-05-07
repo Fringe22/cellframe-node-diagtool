@@ -16,50 +16,6 @@ WinDiagnostic::WinDiagnostic(AbstractDiagnostic *parent)
     GetSystemTimes(&s_prev_idle, &s_prev_kernel, &s_prev_user);
 }
 
-void WinDiagnostic::info_update()
-{
-    QJsonObject proc_info;
-    QJsonObject sys_info;
-    QJsonObject cli_info;
-    QJsonObject full_info;
-
-    sys_info = get_sys_info();
-    sys_info.insert("mac", s_mac);
-//    sys_info.insert("disk", get_disk_info());
-
-    QFile file(s_jsonFilePath);
-    if(file.open(QIODevice::ReadOnly | QIODevice::Text))
-    {
-        QJsonParseError err;
-        QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &err);
-        file.close();
-
-        if(err.error == QJsonParseError::NoError && !doc.isEmpty())
-            sys_info.insert("data", doc.object());
-        else
-            qWarning()<<err.errorString();
-    }
-
-    QJsonObject obj = sys_info["memory"].toObject();
-    int mem = obj["total"].toString().toInt();;
-
-    proc_info = get_process_info(mem);
-    proc_info.insert("roles", roles_processing());
-
-    if(s_node_status)
-    {
-        cli_info = get_cli_info();
-        full_info.insert("cli_data", cli_info);
-    }
-
-    full_info.insert("system", sys_info);
-    full_info.insert("process", proc_info);
-
-    s_full_info.setObject(full_info);
-
-    emit data_updated(s_full_info);
-}
-
 QJsonObject WinDiagnostic::get_sys_info()
 {
     QJsonObject obj_sys_data, obj_cpu, obj_memory;
@@ -147,7 +103,7 @@ void WinDiagnostic::refresh_win_snapshot()
     }
 }
 
-QJsonObject WinDiagnostic::get_process_info(int totalRam)
+QJsonObject WinDiagnostic::get_process_info(long proc_id, int totalRam)
 {
     refresh_win_snapshot();
 

@@ -1,5 +1,87 @@
 #include "NotifyWorker.h"
-#include "NodeTrayCommandController.h"
+#include <QDir>
+#include "DiagDataManager.h"
+
+#ifdef WIN32
+#include "registry.h"
+#endif
+
+#ifdef WIN32
+LONG GetStringRegKey(HKEY hKey, const std::wstring &strValueName, std::wstring &strValue, const std::wstring &strDefaultValue)
+{
+    strValue = strDefaultValue;
+    WCHAR szBuffer[512];
+    DWORD dwBufferSize = sizeof(szBuffer);
+    ULONG nError;
+    nError = RegQueryValueExW(hKey, strValueName.c_str(), 0, NULL, (LPBYTE)szBuffer, &dwBufferSize);
+    if (ERROR_SUCCESS == nError)
+    {
+        strValue = szBuffer;
+    }
+    return nError;
+}
+#endif
+
+bool NotifyWorker::initConfTool()
+{
+    m_configDir = getConfigPath();
+
+    if(!QDir(m_configDir).exists()){
+        qWarning()<<"Could not find config path";
+    }
+
+    QString pathConftool;
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    pathConftool = "/opt/cellframe-node/bin/cellframe-node-config";
+#elif defined (Q_OS_MACOS)
+    pathConftool = "/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-config";
+#elif defined (Q_OS_WIN)
+    //HKLM "Software\${APP_NAME}" "Path"
+    HKEY hKey;
+    LONG lRes = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\cellframe-node\\", 0, KEY_READ, &hKey);
+    bool bExistsAndSuccess (lRes == ERROR_SUCCESS);
+    bool bDoesNotExistsSpecifically (lRes == ERROR_FILE_NOT_FOUND);
+    std::wstring path;
+    GetStringRegKey(hKey, L"Path", path, L"");
+    std::string stdpath(path.begin(),path.end());
+
+    pathConftool = QString(QString::fromWCharArray(path.c_str()) + "/cellframe-node-config.exe");
+#endif
+
+    QFileInfo confTool(pathConftool);
+    if(!confTool.exists())
+    {
+        qWarning()<<"Could not find cellframe-node-config";
+        return false;
+    }
+    else
+    {
+        m_configWorkerPath = confTool.absoluteFilePath();
+        return true;
+    }
+}
+
+QString NotifyWorker::getConfigPath()
+{
+#ifdef __linux__
+    return "/opt/cellframe-node/";
+#endif
+
+#ifdef __APPLE__
+    return  "/Library/Application Support/CellframeNode/";
+#endif
+
+#ifdef WIN32
+    HKEY hKey;
+    LONG lRes = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0, KEY_READ, &hKey);
+    bool bExistsAndSuccess (lRes == ERROR_SUCCESS);
+    bool bDoesNotExistsSpecifically (lRes == ERROR_FILE_NOT_FOUND);
+    std::wstring path;
+    GetStringRegKey(hKey, L"Common Documents", path, L"");
+    std::string stdpath(path.begin(),path.end());
+    return QString(QString::fromWCharArray(path.c_str()) + "/cellframe-node");
+#endif
+}
 
 QByteArrayList NotifyWorker::jsonListFromData(QByteArray data)
 {
@@ -9,11 +91,18 @@ QByteArrayList NotifyWorker::jsonListFromData(QByteArray data)
 NotifyWorker::NotifyWorker(QObject *parent)
     :QObject(parent)
 {
-    NodeTrayCommandController *m_trayCtrl = &NodeTrayCommandController::getInstance();
+}
 
-    if(m_trayCtrl->initConfTool())
+NotifyWorker::~NotifyWorker()
+{
+    delete m_initTimer;
+    delete m_reconnectTimer;
+}
+
+void NotifyWorker::run()
+{
+    if(initConfTool())
     {
-        m_configWorkerPath = m_trayCtrl->m_confToolPath;
         m_initTimer = new QTimer(this);
         m_reconnectTimer = new QTimer(this);
 
@@ -30,12 +119,6 @@ NotifyWorker::NotifyWorker(QObject *parent)
         }
     }
     m_statusInitWatcher = false;
-}
-
-NotifyWorker::~NotifyWorker()
-{
-    delete m_initTimer;
-    delete m_reconnectTimer;
 }
 
 QVariant NotifyWorker::readConfig(QString filename, QString section, QString param, QVariant defaultValue)
@@ -124,6 +207,23 @@ bool NotifyWorker::initWatcher()
 void NotifyWorker::slotError()
 {
     qWarning() << "Notify socket error" << m_socket->errorString();
+    QJsonArray notifyUrlsArray = DiagDataManager::getInstance().getValueByKey("notify_urls").toJsonArray();
+
+    for (const QJsonValue& notifyUrl : qAsConst(notifyUrlsArray))
+    {
+        if (notifyUrl.isObject())
+        {
+            QJsonDocument reply;
+            QJsonObject object
+            {
+                {"class", "notify"},
+                {"status", "disconnected"}
+            };
+            reply.setObject(object);
+            emit rcvNotifyData(reply, notifyUrl.toObject()["url"].toString());
+        }
+
+    }
     reconnectFunc();
 }
 
@@ -140,6 +240,24 @@ void NotifyWorker::socketConnected()
     qInfo() << "Notify socket connected";
     m_reconnectTimer->stop();
     m_socket->waitForReadyRead(4000);
+    QJsonArray notifyUrlsArray = DiagDataManager::getInstance().getValueByKey("notify_urls").toJsonArray();
+
+
+    for (const QJsonValue& notifyUrl : qAsConst(notifyUrlsArray))
+    {
+        if (notifyUrl.isObject())
+        {
+            QJsonDocument reply;
+            QJsonObject object
+            {
+                {"class", "notify"},
+                {"status", "connected"}
+            };
+            reply.setObject(object);
+            emit rcvNotifyData(reply, notifyUrl.toObject()["url"].toString());
+        }
+
+    }
 }
 
 void NotifyWorker::socketDisconnected()
@@ -178,6 +296,32 @@ void NotifyWorker::socketReadyRead()
 
         if(reply.object()["class"].toString() == "chain_init")
             procNotifyData(reply.object());
+
+        QJsonArray notifyUrlsArray = DiagDataManager::getInstance().getValueByKey("notify_urls").toJsonArray();
+
+        for (const QJsonValue& notifyUrl : qAsConst(notifyUrlsArray))
+        {
+            if (notifyUrl.isObject())
+            {
+                QJsonArray filtersArray = notifyUrl.toObject()["filters"].toArray();
+                //empty filer means all
+                if (filtersArray.isEmpty())
+                {
+                    emit rcvNotifyData(reply, notifyUrl.toObject()["url"].toString());
+                }
+
+                for (const QJsonValue& filter : qAsConst(filtersArray))
+                {
+                    if (filter.isObject() && filter.toObject().contains("class"))
+                    {
+                        if (reply["class"].toString() == filter.toObject()["class"].toString())
+                        {
+                            emit rcvNotifyData(reply, notifyUrl.toObject()["url"].toString());
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
