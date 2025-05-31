@@ -7,15 +7,13 @@ set(CMAKE_CXX_STANDARD 17)
 if(DEFINED ENV{OSXCROSS_HOST})
     message(STATUS "[*] Using OSXCROSS for build (OSXCROSS_HOST is set)")
 
-    SET(Qt5_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5")
-    SET(Qt5Core_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5Core")
-    SET(Qt5Network_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5Network")
-    SET(Qt5PacketProtocol_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5PacketProtocol")
-    SET(Qt5Zlib_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5Zlib")
+    SET(Qt6_DIR "/opt/osxcross/qt-6/lib/cmake/Qt6")
+    SET(Qt6Core_DIR "/opt/osxcross/qt-6/lib/cmake/Qt6Core")
+    SET(Qt6Network_DIR "/opt/osxcross/qt-6/lib/cmake/Qt6Network")
 
 endif()
 
-find_package(Qt5 5.15 REQUIRED COMPONENTS
+find_package(Qt6 REQUIRED COMPONENTS
    Core
    Network
 )
@@ -70,7 +68,7 @@ endif()
 
 target_include_directories(${PROJECT_NAME} PRIVATE ./CellframeNodeDiagtool)
 
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt5::Core Qt5::Network)
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Core Qt6::Network)
 
 if (WIN32)
     target_link_libraries(${PROJECT_NAME} PUBLIC psapi)

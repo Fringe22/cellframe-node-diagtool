@@ -92,13 +92,15 @@ void DiagnosticWorker::slot_diagnostic_data(QJsonDocument data)
         proc.setProgram(QString(CLI_PATH));
         proc.setArguments(QStringList()<<"version");
         proc.start();
-        if(proc.waitForFinished(5000));
+        if (proc.waitForFinished(5000))
         {
-            QString result = proc.readAllStandardOutput();
-            if(result.contains("version"))
+            QByteArray result = proc.readAllStandardOutput();
+            if (!result.isEmpty())
             {
-                result = result.split("version")[1];
-                m_node_version = result.split('\n', QString::SkipEmptyParts).first().trimmed();
+                auto parts = result.split('\n');
+                if (!parts.isEmpty()) {
+                    m_node_version = parts.first().trimmed();
+                }
             }
         }
         m_notifyWorker->nodeIsOnline();

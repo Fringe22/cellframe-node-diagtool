@@ -257,7 +257,7 @@ QStringList AbstractDiagnostic::get_networks()
     result.remove("networks:");
     if(!(result.isEmpty() || result.isNull() || result.contains('\'') || result.contains("error") || result.contains("Error") || result.contains("err")))
     {
-        listNetworks = result.split(",", QString::SkipEmptyParts);
+        listNetworks = result.split(",", Qt::SkipEmptyParts);
     }
     
     return listNetworks;

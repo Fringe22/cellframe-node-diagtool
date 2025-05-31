@@ -1,6 +1,7 @@
 #include "NotifyWorker.h"
 #include <QDir>
 #include "DiagDataManager.h"
+#include <utility>
 
 #ifdef WIN32
 #include "registry.h"
@@ -162,7 +163,7 @@ bool NotifyWorker::initWatcher()
     if (!m_listenPath.isEmpty())
     {
         m_socket = new QLocalSocket(this);
-        connect((QLocalSocket*)m_socket, QOverload<QLocalSocket::LocalSocketError>::of(&QLocalSocket::error),
+        connect((QLocalSocket*)m_socket, &QLocalSocket::errorOccurred,
                 this, &NotifyWorker::slotError);
 
         connect((QLocalSocket*)m_socket, &QLocalSocket::connected,
@@ -182,7 +183,7 @@ bool NotifyWorker::initWatcher()
     else
     {
         m_socket = new QTcpSocket(this);
-        connect((QTcpSocket*)m_socket, QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::error),
+        connect((QTcpSocket*)m_socket, &QTcpSocket::errorOccurred,
                 this, &NotifyWorker::slotError);
 
         connect((QTcpSocket*)m_socket, &QTcpSocket::connected,
@@ -209,7 +210,7 @@ void NotifyWorker::slotError()
     qWarning() << "Notify socket error" << m_socket->errorString();
     QJsonArray notifyUrlsArray = DiagDataManager::getInstance().getValueByKey("notify_urls").toJsonArray();
 
-    for (const QJsonValue& notifyUrl : qAsConst(notifyUrlsArray))
+    for (const QJsonValue& notifyUrl : std::as_const(notifyUrlsArray))
     {
         if (notifyUrl.isObject())
         {
@@ -243,7 +244,7 @@ void NotifyWorker::socketConnected()
     QJsonArray notifyUrlsArray = DiagDataManager::getInstance().getValueByKey("notify_urls").toJsonArray();
 
 
-    for (const QJsonValue& notifyUrl : qAsConst(notifyUrlsArray))
+    for (const QJsonValue& notifyUrl : std::as_const(notifyUrlsArray))
     {
         if (notifyUrl.isObject())
         {
@@ -299,7 +300,7 @@ void NotifyWorker::socketReadyRead()
 
         QJsonArray notifyUrlsArray = DiagDataManager::getInstance().getValueByKey("notify_urls").toJsonArray();
 
-        for (const QJsonValue& notifyUrl : qAsConst(notifyUrlsArray))
+        for (const QJsonValue& notifyUrl : std::as_const(notifyUrlsArray))
         {
             if (notifyUrl.isObject())
             {
@@ -310,7 +311,7 @@ void NotifyWorker::socketReadyRead()
                     emit rcvNotifyData(reply, notifyUrl.toObject()["url"].toString());
                 }
 
-                for (const QJsonValue& filter : qAsConst(filtersArray))
+                for (const QJsonValue& filter : std::as_const(filtersArray))
                 {
                     if (filter.isObject() && filter.toObject().contains("class"))
                     {
@@ -332,7 +333,7 @@ void NotifyWorker::procNotifyData(const QJsonObject &rcvObj)
     bool isContains{false};
     int itr{0};
 
-    for (const auto &net: qAsConst(m_arrNodeInit)) {
+    for (const auto &net: std::as_const(m_arrNodeInit)) {
         const auto findNet = net.toObject();
 
         if (findNet["name"] == rcvObj["net"]) {
@@ -376,7 +377,7 @@ void NotifyWorker::nodeIsOnline()
     if(!m_rcvInitProgress)
     {
         m_arrNodeInit = QJsonArray();
-        for(const auto &net: qAsConst(m_netList))
+        for(const auto &net: std::as_const(m_netList))
         {
             QJsonObject chains;
             chains.insert("main", 100);
@@ -403,7 +404,7 @@ void NotifyWorker::rcvNetObj(QJsonObject objNet)
 {
     m_netList = objNet.keys();
 
-    for(const auto &net: qAsConst(m_netList))
+    for(const auto &net: std::as_const(m_netList))
     {
         QJsonObject chains;
         chains.insert("zero", 0);

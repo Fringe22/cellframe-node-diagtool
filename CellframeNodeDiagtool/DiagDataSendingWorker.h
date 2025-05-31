@@ -4,7 +4,6 @@
 #include <QObject>
 #include <QTcpServer>
 #include <QTcpSocket>
-#include <QTextCodec>
 #include <QUrl>
 #include <QTimer>
 #include <QSettings>

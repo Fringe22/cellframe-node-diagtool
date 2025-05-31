@@ -1,5 +1,6 @@
 #include "DiagDataSendingWorker.h"
 #include "DiagDataManager.h"
+#include <utility>
 
 static quint64 port = 8040;
 
@@ -99,14 +100,14 @@ void DiagDataSendingWorker::sendData(QJsonDocument diagdata, QString mac)
 
     if(serverStatus && s_tcpSocketList.length())
     {
-        for(auto client: qAsConst(s_tcpSocketList))
+        for(auto client: std::as_const(s_tcpSocketList))
             client->write(diagdata.toJson());
     }
 
     if(!f_sendingDataToServer)
         return;
 
-    for (const auto &url_s : qAsConst(telemetryUrls))
+    for (const auto &url_s : std::as_const(telemetryUrls))
     {
         QUrl url = QUrl(url_s.toString());
 
