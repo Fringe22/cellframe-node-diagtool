@@ -59,6 +59,7 @@ void DiagDataSendingWorker::onNewConnection()
 
 
     qDebug()<<"Client's count:" << s_tcpSocketList.length();
+    emit sigNewClient();
 }
 
 void DiagDataSendingWorker::onClientDisconnect()
@@ -93,10 +94,16 @@ void DiagDataSendingWorker::onReadyRead()
         return;
 }
 
-void DiagDataSendingWorker::sendData(QJsonDocument diagdata, QString mac)
+void DiagDataSendingWorker::sendData(QJsonDocument diagdata, QString mac, bool sendLastClient)
 {
     if(serverStatus && s_tcpSocketList.length())
     {
+        if(sendLastClient)
+        {
+            auto lastClient = s_tcpSocketList.last();
+            lastClient->write(diagdata.toJson());
+            return;
+        }
         for(auto client: qAsConst(s_tcpSocketList))
             client->write(diagdata.toJson());
     }

@@ -3,8 +3,8 @@
 
 #include <QObject>
 #include <QApplication>
-#include <QQmlApplicationEngine>
-#include <QQmlContext>
+// #include <QQmlApplicationEngine>
+// #include <QQmlContext>
 #include <QDebug>
 #include <QProcess>
 #include <QDir>
@@ -12,7 +12,7 @@
 #include <QUrl>
 #include <QMessageBox>
 
-#include <QQmlEngine>
+// #include <QQmlEngine>
 
 #include "DiagnosticWorker.h"
 
@@ -31,7 +31,7 @@ public:
     void init();
     bool initConfTool();
 
-    QQmlApplicationEngine *qmlEngine();
+    // QQmlApplicationEngine *qmlEngine();
 
     enum TypeServiceCommands{
         Status = 0,
@@ -57,7 +57,7 @@ public:
     QString m_confToolPath{""};
     QString m_configDir{""};
 
-    QQmlApplicationEngine m_engine;
+    // QQmlApplicationEngine m_engine;
 
 private:
     QString getConfigPath();

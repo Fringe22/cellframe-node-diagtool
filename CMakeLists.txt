@@ -1,115 +1,98 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.16)
 
 project(cellframe-diagtool)
+
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 if(DEFINED ENV{OSXCROSS_HOST})
     message(STATUS "[*] Using OSXCROSS for build (OSXCROSS_HOST is set)")
 
-    SET(Qt5_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5")
-    SET(Qt5Core_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5Core")
-    SET(Qt5Qml_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5Qml")
-    SET(Qt5Network_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5Network")
-    SET(Qt5Quick_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5Quick")
-    SET(Qt5Gui_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5Gui")
-    SET(Qt5PacketProtocol_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5PacketProtocol")
-    SET(Qt5AccessibilitySupport_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5AccessibilitySupport")
-    SET(Qt5ThemeSupport_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5ThemeSupport")
-    SET(Qt5FontDatabaseSupport_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5FontDatabaseSupport")
-    SET(Qt5GraphicsSupport_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5GraphicsSupport")
-    SET(Qt5PrintSupport_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5PrintSupport")
-    SET(Qt5Widgets_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5Widgets")
-    SET(Qt5ClipboardSupport_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5ClipboardSupport")
-    SET(Qt5EventDispatcherSupport_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5EventDispatcherSupport")
-    SET(Qt5Svg_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5Svg")
-    SET(Qt5Zlib_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5Zlib")
-    SET(Qt5VirtualKeyboard_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5VirtualKeyboard")
-    SET(Qt5QmlModels_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5QmlModels")
-    SET(Qt5WebSockets_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5WebSockets")
-    SET(Qt5QuickWidgets_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5QuickWidgets")
-    SET(Qt5QuickControls2_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5QuickControls2")
-    SET(Qt5QmlWorkerScript_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5QmlWorkerScript")
-    set(Qt5QmlImportScanner_DIR "/opt/osxcross/qt-5.15.13/lib/cmake/Qt5QmlImportScanner")
+    SET(Qt6_DIR "/opt/osxcross/qt-6.8.2/lib/cmake/Qt6")
+    SET(Qt6Core_DIR "/opt/osxcross/qt-6.8.2/lib/cmake/Qt6Core")
+    SET(Qt6Qml_DIR "/opt/osxcross/qt-6.8.2/lib/cmake/Qt6Qml")
+    SET(Qt6Network_DIR "/opt/osxcross/qt-6.8.2/lib/cmake/Qt6Network")
+    SET(Qt6Quick_DIR "/opt/osxcross/qt-6.8.2/lib/cmake/Qt6Quick")
+    SET(Qt6Gui_DIR "/opt/osxcross/qt-6.8.2/lib/cmake/Qt6Gui")
+    SET(Qt6Widgets_DIR "/opt/osxcross/qt-6.8.2/lib/cmake/Qt6Widgets")
+    SET(Qt6Svg_DIR "/opt/osxcross/qt-6.8.2/lib/cmake/Qt6Svg")
+    SET(Qt6QuickWidgets_DIR "/opt/osxcross/qt-6.8.2/lib/cmake/Qt6QuickWidgets")
+    SET(Qt6QuickControls2_DIR "/opt/osxcross/qt-6.8.2/lib/cmake/Qt6QuickControls2")
+    set(Qt6QmlImportScanner_DIR "/opt/osxcross/qt-6.8.2/lib/cmake/Qt6QmlImportScanner")
 endif()
 
-find_package(Qt5 5.15 REQUIRED COMPONENTS
+find_package(Qt6 6.2 REQUIRED COMPONENTS
    Core
    Qml
    Quick
    Widgets
    QuickWidgets
    QuickControls2
-   QmlWorkerScript
-  )
+)
 
+# Enable automatic MOC, RCC and UIC
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
 
+# Platform-specific source files
+set(COMMON_SOURCES
+    ./CellframeNodeDiagtool/DiagnosticWorker.cpp
+    ./CellframeNodeDiagtool/DiagDataSendingWorker.cpp
+    ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
+    ./CellframeNodeDiagtool/NotifyWorker.cpp
+    ./CellframeNodeTray/NodeTrayCommandController.cpp
+    # ./CellframeNodeTray/qml.qrc
+    # ./CellframeNodeTray/Resources.qrc
+    ./main.cpp
+)
 
 if(UNIX)
-    if(DARWIN)
+    if(APPLE)
         add_definitions(-DCLI_PATH="./cellframe-node-cli")
         add_executable(${PROJECT_NAME}
-            ./CellframeNodeDiagtool/DiagnosticWorker.cpp
-            ./CellframeNodeDiagtool/DiagDataSendingWorker.cpp
-            ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
+            ${COMMON_SOURCES}
             ./CellframeNodeDiagtool/MacDiagnostic.cpp
-            ./CellframeNodeDiagtool/NotifyWorker.cpp
-            ./CellframeNodeTray/NodeTrayCommandController.cpp
-            ./CellframeNodeTray/qml.qrc
-            ./CellframeNodeTray/Resources.qrc
-            ./main.cpp
         )
-    endif()
-
-    if(LINUX)
+    else()
         add_definitions(-DCLI_PATH="/opt/cellframe-node/bin/cellframe-node-cli")
         add_executable(${PROJECT_NAME}
-            ./CellframeNodeDiagtool/DiagnosticWorker.cpp
-            ./CellframeNodeDiagtool/DiagDataSendingWorker.cpp
-            ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
+            ${COMMON_SOURCES}
             ./CellframeNodeDiagtool/LinuxDiagnostic.cpp
-            ./CellframeNodeDiagtool/NotifyWorker.cpp
-            ./CellframeNodeTray/NodeTrayCommandController.cpp
-            ./CellframeNodeTray/qml.qrc
-            ./CellframeNodeTray/Resources.qrc
-            ./main.cpp
         )
     endif()
-
-endif()
-
-if(WIN32)
+elseif(WIN32)
     add_definitions(-DCLI_PATH="cellframe-node-cli.exe")
-    add_executable(${PROJECT_NAME} WIN32
-        ./CellframeNodeDiagtool/DiagnosticWorker.cpp
-        ./CellframeNodeDiagtool/DiagDataSendingWorker.cpp
-        ./CellframeNodeDiagtool/AbstractDiagnostic.cpp
+    add_executable(${PROJECT_NAME}
+        ${COMMON_SOURCES}
         ./CellframeNodeDiagtool/registry.c
         ./CellframeNodeDiagtool/WinDiagnostic.cpp
-        ./CellframeNodeDiagtool/NotifyWorker.cpp
-        ./CellframeNodeTray/NodeTrayCommandController.cpp
-        ./CellframeNodeTray/qml.qrc
-        ./CellframeNodeTray/Resources.qrc
-        ./main.cpp
     )
-
-
+    
+    # Set as Windows application
+    set_target_properties(${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()
 
 target_include_directories(${PROJECT_NAME} PRIVATE ./CellframeNodeDiagtool)
 target_include_directories(${PROJECT_NAME} PRIVATE ./CellframeNodeTray)
 
-find_package(Qt5 COMPONENTS QmlImportScanner)
-qt5_import_qml_plugins(${PROJECT_NAME})
-
-
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt5::Core Qt5::Network Qt5::Widgets  Qt5::Core
-    Qt5::Network
-    Qt5::Quick
-    Qt5::QuickControls2
-    Qt5::QmlWorkerScript
+# Link Qt6 libraries
+target_link_libraries(${PROJECT_NAME} PRIVATE 
+    Qt6::Core 
+    Qt6::Network 
+    Qt6::Widgets
+    # Qt6::Quick
+    # Qt6::QuickControls2
 )
 
-if (WIN32)
-target_link_libraries(${PROJECT_NAME} PUBLIC psapi)
+# Windows-specific libraries
+if(WIN32)
+    target_link_libraries(${PROJECT_NAME} PRIVATE psapi)
 endif()
+
+# # Import QML plugins
+# find_package(Qt6 COMPONENTS QmlImportScanner)
+# if(Qt6QmlImportScanner_FOUND)
+#     qt6_import_qml_plugins(${PROJECT_NAME})
+# endif()

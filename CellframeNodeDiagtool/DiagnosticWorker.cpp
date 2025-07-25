@@ -19,6 +19,10 @@ DiagnosticWorker::~DiagnosticWorker()
 void DiagnosticWorker::init()
 {
     s_diagDataWorker = new DiagDataSendingWorker();
+    connect(s_diagDataWorker, &DiagDataSendingWorker::sigNewClient, [this] {
+        if(!m_lastSendedPack.isEmpty())
+            s_diagDataWorker->sendData(m_lastSendedPack, m_diagnostic->s_mac.toString());
+    });
 
     s_uptime_timer = new QTimer(this);
     connect(s_uptime_timer, &QTimer::timeout,
@@ -117,7 +121,7 @@ void DiagnosticWorker::slot_diagnostic_data(QJsonDocument data)
             if(result.contains("version"))
             {
                 result = result.split("version")[1];
-                m_node_version = result.split('\n', QString::SkipEmptyParts).first().trimmed();
+                m_node_version = result.split('\n', Qt::SkipEmptyParts).first().trimmed();
             }
         }
 

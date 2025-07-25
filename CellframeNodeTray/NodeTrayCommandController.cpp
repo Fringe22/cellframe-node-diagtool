@@ -32,26 +32,26 @@ void NodeTrayCommandController::initEngine()
     QString os = "unknown";
 #endif
 
-    QQmlContext * context = m_engine.rootContext();
-    context->setContextProperty("trayCommandController", this);
-    context->setContextProperty("diagnosticWorker", &diagnosticWorker);
-    context->setContextProperty("CURRENT_OS", QVariant::fromValue(os));
+    // QQmlContext * context = m_engine.rootContext();
+    // context->setContextProperty("trayCommandController", this);
+    // context->setContextProperty("diagnosticWorker", &diagnosticWorker);
+    // context->setContextProperty("CURRENT_OS", QVariant::fromValue(os));
 
-    const QUrl url(QStringLiteral("qrc:/main.qml"));
-    QObject::connect(&m_engine, &QQmlApplicationEngine::objectCreated,
-        this, [url](QObject *obj, const QUrl &objUrl) {
-            if (!obj && url == objUrl)
-                QCoreApplication::exit(-1);
-        }, Qt::QueuedConnection);
+    // const QUrl url(QStringLiteral("qrc:/main.qml"));
+    // QObject::connect(&m_engine, &QQmlApplicationEngine::objectCreated,
+    //     this, [url](QObject *obj, const QUrl &objUrl) {
+    //         if (!obj && url == objUrl)
+    //             QCoreApplication::exit(-1);
+    //     }, Qt::QueuedConnection);
 
-    m_engine.load(url);
+    // m_engine.load(url);
 }
 
 
-QQmlApplicationEngine *NodeTrayCommandController::qmlEngine()
-{
-    return &m_engine;
-}
+// QQmlApplicationEngine *NodeTrayCommandController::qmlEngine()
+// {
+//     return &m_engine;
+// }
 
 bool NodeTrayCommandController::initConfTool()
 {

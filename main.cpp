@@ -1,6 +1,6 @@
 #include <QApplication>
-#include <QQmlApplicationEngine>
 #include <QDebug>
+#include <QMessageBox>
 
 #include <QSystemSemaphore>
 #include <QSharedMemory>
@@ -10,7 +10,6 @@
 
 #include "NodeTrayCommandController.h"
 #include "DiagnosticWorker.h"
-
 
 bool SingleApplicationTest(const QString &appName)
 {
@@ -77,9 +76,7 @@ int main(int argc, char *argv[])
         "\x1b[0m"
     ));
 
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-#endif
+    // Note: Qt::AA_EnableHighDpiScaling is automatically enabled in Qt6
     
     bool start_tray = findArg(argv, argv+argc,"--tray");
 

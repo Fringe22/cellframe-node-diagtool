@@ -1,17 +1,19 @@
-import QtQuick 2.5
-import QtQuick.Controls 2.5
+import QtQuick 2.15
+import QtQuick.Controls 2.15
 import Qt.labs.platform 1.1
-import QtQuick.Window 2.3
-import QtQuick.Dialogs 1.1
+import QtQuick.Window 2.15
+import QtQuick.Dialogs
 
-ApplicationWindow {
+ApplicationWindow
+{
     id: systemTrayApplicationWindow
     visible: false
 
     property bool diagStatusInit:false
     property bool diagStatusSendData:true
 
-    Menu {
+    Menu
+    {
         id: menu
 
 //        MenuItem {
@@ -24,70 +26,84 @@ ApplicationWindow {
 //            onTriggered: trayCommandController.runTool()
 //        }
 
-        Menu{
+        Menu
+        {
             title: qsTr("Open dir")
 
-            MenuItem {
+            MenuItem
+            {
                 text: qsTr("Configs")
                     onTriggered: trayCommandController.openDir("/etc")
             }
-            MenuItem {
+            MenuItem
+            {
                 text: qsTr("Wallets")
                     onTriggered: trayCommandController.openDir("/var/lib/wallet")
             }
-            MenuItem {
+            MenuItem
+            {
                 text: qsTr("Logs")
                     onTriggered: trayCommandController.openDir("/var/log/")
             }
         }
 
-        Menu{
+        Menu
+        {
             title: qsTr("Service")
-            MenuItem {
+            MenuItem
+            {
                 property bool status: false
                 id: autostartItemMenu
                 text: status ? qsTr("Autostart cellframe-node: enabled"):
                                qsTr("Autostart cellframe-node: disabled")
 
-                onTriggered: {
+                onTriggered:
+                {
                     if(status)
                         trayCommandController.serviceCommand(2)
                     else
                         trayCommandController.serviceCommand(1)
                 }
             }
-            MenuItem {
+            MenuItem
+            {
                 visible: CURRENT_OS === "macos" ? false : autostartItemMenu.status
                 text: qsTr("Stop cellframe-node")
                 onTriggered: trayCommandController.serviceCommand(3)
             }
-            MenuItem {
+            MenuItem
+            {
                 visible: CURRENT_OS === "macos" ? false : autostartItemMenu.status
                 text: qsTr("Start cellframe-node")
                 onTriggered: trayCommandController.serviceCommand(4)
             }
-            MenuItem {
+            MenuItem
+            {
                 visible: CURRENT_OS === "macos" ? false : autostartItemMenu.status
                 text: qsTr("Restart cellframe-node")
                 onTriggered: trayCommandController.serviceCommand(5)
             }
         }
 
-        Menu{
+        Menu
+        {
             title: qsTr("Diagnostic")
             visible: diagStatusInit
 
-            MenuItem {
+            MenuItem
+            {
 
                 text: diagStatusSendData? qsTr("Send diagnostic data: enabled")
                                         : qsTr("Send diagnostic data: disabled")
                 onTriggered: diagnosticWorker.switchSendData()
             }
-            MenuItem {
+            MenuItem
+            {
                 text: qsTr("Sended data list")
                 onTriggered: diagnosticWorker.getSendedData()
             }
-            MenuItem {
+            MenuItem
+            {
                 text: qsTr("Open diagnostic config")
                 onTriggered: diagnosticWorker.openConfigFile()
             }
@@ -95,7 +111,8 @@ ApplicationWindow {
         }
     }
 
-    SystemTrayIcon {
+    SystemTrayIcon
+    {
         visible: true
         id: systemTrayIcon
 
@@ -115,7 +132,8 @@ ApplicationWindow {
         }
     }
 
-    Connections{
+    Connections
+    {
         target: trayCommandController
         function onSigResultStatus(status)
         {
@@ -129,7 +147,8 @@ ApplicationWindow {
         }
     }
 
-    Connections{
+    Connections
+    {
         target: diagnosticWorker
         function onSigInitStatusChanged(status)
         {

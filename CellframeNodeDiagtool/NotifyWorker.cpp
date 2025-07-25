@@ -1,4 +1,5 @@
 #include "NotifyWorker.h"
+#include <type_traits>
 #include "NodeTrayCommandController.h"
 
 QByteArrayList NotifyWorker::jsonListFromData(QByteArray data)
@@ -79,7 +80,7 @@ bool NotifyWorker::initWatcher()
     if (!m_listenPath.isEmpty())
     {
         m_socket = new QLocalSocket(this);
-        connect((QLocalSocket*)m_socket, QOverload<QLocalSocket::LocalSocketError>::of(&QLocalSocket::error),
+        connect((QLocalSocket*)m_socket, &QLocalSocket::errorOccurred,
                 this, &NotifyWorker::slotError);
 
         connect((QLocalSocket*)m_socket, &QLocalSocket::connected,
@@ -99,7 +100,7 @@ bool NotifyWorker::initWatcher()
     else
     {
         m_socket = new QTcpSocket(this);
-        connect((QTcpSocket*)m_socket, QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::error),
+        connect((QTcpSocket*)m_socket, &QAbstractSocket::errorOccurred,
                 this, &NotifyWorker::slotError);
 
         connect((QTcpSocket*)m_socket, &QTcpSocket::connected,
@@ -188,7 +189,7 @@ void NotifyWorker::procNotifyData(const QJsonObject &rcvObj)
     bool isContains{false};
     int itr{0};
 
-    for (const auto &net: qAsConst(m_arrNodeInit)) {
+    for (const auto &net: std::as_const(m_arrNodeInit)) {
         const auto findNet = net.toObject();
 
         if (findNet["name"] == rcvObj["net"]) {
@@ -216,11 +217,10 @@ void NotifyWorker::procNotifyData(const QJsonObject &rcvObj)
         itr++;
     }
 
-    QJsonObject result{
-        {"init_progress", m_arrNodeInit},
-        {"notify_status", m_socketState == QAbstractSocket::SocketState::ConnectedState?
-                                           "connected" : "disconnected"}
-    };
+    QJsonObject result;
+    result["init_progress"] = m_arrNodeInit;
+    result["notify_status"] = (m_socketState == QAbstractSocket::SocketState::ConnectedState?
+                                           "connected" : "disconnected");
 
     m_docNodeInit.setObject(result);
 
@@ -232,7 +232,7 @@ void NotifyWorker::nodeIsOnline()
     if(!m_rcvInitProgress)
     {
         m_arrNodeInit = QJsonArray();
-        for(const auto &net: qAsConst(m_netList))
+        for(const auto &net: std::as_const(m_netList))
         {
             QJsonObject chains;
             chains.insert("main", 100);
@@ -245,11 +245,10 @@ void NotifyWorker::nodeIsOnline()
             m_arrNodeInit.append(obj);
         }
 
-        QJsonObject result{
-            {"init_progress", m_arrNodeInit},
-            {"notify_status", m_socketState == QAbstractSocket::SocketState::ConnectedState?
-                                  "connected" : "disconnected"}
-        };
+        QJsonObject result;
+        result["init_progress"] = m_arrNodeInit;
+        result["notify_status"] = (m_socketState == QAbstractSocket::SocketState::ConnectedState?
+                                      "connected" : "disconnected");
 
         m_docNodeInit.setObject(result);
     }
@@ -259,7 +258,7 @@ void NotifyWorker::rcvNetObj(QJsonObject objNet)
 {
     m_netList = objNet.keys();
 
-    for(const auto &net: qAsConst(m_netList))
+    for(const auto &net: std::as_const(m_netList))
     {
         QJsonObject chains;
         chains.insert("zero", 0);

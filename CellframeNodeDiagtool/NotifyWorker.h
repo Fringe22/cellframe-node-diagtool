@@ -23,8 +23,6 @@ public:
 
     bool initWatcher();
 
-    const QString& getSocketState() const {return m_socketState;}
-
     QVariant readConfig(QString filename, QString section, QString param, QVariant defaultValue);
 
     bool m_statusInitWatcher{false};
@@ -64,7 +62,7 @@ private:
 
     bool m_rcvInitProgress{false};
 
-    QString m_socketState{""};
+    QAbstractSocket::SocketState m_socketState{QAbstractSocket::UnconnectedState};
 };
 
 #endif // NOTIFYWORKER_H

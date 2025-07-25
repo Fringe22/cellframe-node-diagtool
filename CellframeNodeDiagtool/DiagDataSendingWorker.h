@@ -4,7 +4,6 @@
 #include <QObject>
 #include <QTcpServer>
 #include <QTcpSocket>
-#include <QTextCodec>
 #include <QUrl>
 #include <QTimer>
 #include <QSettings>
@@ -24,7 +23,7 @@ class DiagDataSendingWorker : public QTcpServer
 public:
     explicit DiagDataSendingWorker(QTcpServer *parent = nullptr);
 
-    void sendData(QJsonDocument diagdata, QString mac);
+    void sendData(QJsonDocument diagdata, QString mac, bool sendLastClient = false);
 
 private slots:
     void startServer();
@@ -43,6 +42,9 @@ private:
 
 public:
     bool serverStatus{false};
+
+signals:
+    void sigNewClient();
 
 };
 
