@@ -1,4 +1,5 @@
 #include "AbstractDiagnostic.h"
+#include "DiagDataManager.h"
 
 #ifdef Q_OS_LINUX
 
@@ -6,30 +7,13 @@
 #include "registry.h"
 #endif
 
+#include <chrono>
 AbstractDiagnostic::AbstractDiagnostic(QObject *parent)
     :QObject(parent)
 {
-#ifdef Q_OS_LINUX
-    s_nodeDataPath = "/opt/cellframe-node";
-    s_sendedDataFilePath = "/tmp/lastSendedData.json";
-#elif defined(Q_OS_WIN)
-    s_nodeDataPath = QString("%1/cellframe-node").arg(regGetUsrPath());
-    s_sendedDataFilePath = QString("%1/cellframe-node/lastSendedDiagData.json").arg(regGetUsrPath());
-#elif defined(Q_OS_MACOS)
-    s_nodeDataPath = QString("/Applications/CellframeNode.app/Contents/Resources/");
-    s_sendedDataFilePath = "/tmp/lastSendedData.json";
-#endif
-
-    s_jsonFilePath = QString("%1/etc/diagdata.json").arg(s_nodeDataPath);
-
-    QFile config_file(s_jsonFilePath);
-    if(!config_file.exists())
-    {
-        config_file.open(QIODevice::WriteOnly);
-        QJsonObject obj{{"category","other"}};
-        config_file.write(QJsonDocument(obj).toJson());
-        config_file.close();
-    }
+    DiagDataManager * diagdataMngr = &DiagDataManager::getInstance();
+    s_nodeDataPath = diagdataMngr->getNodeDataPath();
+    s_jsonFilePath = diagdataMngr->getJsonFilePath();
 
     s_timer_update = new QTimer();
     s_mac = get_mac();
@@ -48,6 +32,7 @@ void AbstractDiagnostic::set_timeout(int timeout){
 
 void AbstractDiagnostic::start_diagnostic()
 {
+    info_update();
     s_timer_update->start(s_timeout);
 }
 
@@ -74,6 +59,56 @@ QJsonValue AbstractDiagnostic::get_mac()
     }
 
     return MAC;
+}
+
+void AbstractDiagnostic::info_update()
+{
+    if(DiagDataManager::getInstance().getValueByKey("enabled").toBool())
+    {
+        QJsonObject proc_info;
+        QJsonObject sys_info;
+        QJsonObject cli_info;
+        QJsonObject full_info;
+
+        QJsonObject allowedData = DiagDataManager::getInstance().getValueByKey("allowed_data").toJsonObject();
+
+        sys_info = get_sys_info();
+        sys_info.insert("mac", s_mac);
+#ifdef Q_OS_LINUX
+        sys_info.insert("disk", get_disk_info());
+#endif
+        QFile file(s_jsonFilePath);
+        if(file.open(QIODevice::ReadOnly | QIODevice::Text))
+        {
+            QJsonParseError err;
+            QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &err);
+            file.close();
+
+            if(err.error == QJsonParseError::NoError && !doc.isEmpty())
+                sys_info.insert("data", doc.object());
+            else
+                qWarning()<<err.errorString();
+        }
+
+        QJsonObject obj = sys_info["memory"].toObject();
+        int mem = obj["total"].toString().toInt();
+
+        proc_info = get_process_info(get_pid(), mem);
+
+        if(allowedData["roles"].toBool()) proc_info.insert("roles", roles_processing());
+        if(allowedData["system"].toBool()) full_info.insert("system", sys_info);
+        if(allowedData["process"].toBool()) full_info.insert("process", proc_info);
+        
+        if(s_node_status && allowedData["cli_data"].toBool())
+        {
+            cli_info = get_cli_info();
+            full_info.insert("cli_data", cli_info);
+        }
+    
+        s_full_info.setObject(full_info);
+
+        emit data_updated(s_full_info);
+    }
 }
 
 QString AbstractDiagnostic::get_uptime_string(long sec)
@@ -189,8 +224,12 @@ QJsonObject AbstractDiagnostic::get_cli_info()
     for(QString net : networks)
     {
         QJsonObject dataObj;
-
-        dataObj.insert("net_info", get_net_info(net));
+        
+        std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
+        dataObj.insert("net_info", get_net_info(net)); 
+        std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
+        dataObj.insert("response_time", (int)std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count());
+       
         dataObj.insert("mempool" , get_mempool_count(net));
 //        dataObj.insert("ledger"  , get_ledger_count(net));
         dataObj.insert("blocks"  , get_blocks_count(net));
@@ -208,8 +247,10 @@ QStringList AbstractDiagnostic::get_networks()
     QProcess proc;
     proc.start(QString(CLI_PATH), QStringList()<<"net"<<"list");
     proc.waitForFinished(5000);
-    QString result = proc.readAll();
 
+    qDebug() << "CLI_PATH: "<<CLI_PATH;
+    QString result = proc.readAll();
+    qDebug() << "ASASD result: "<<result;
     QStringList listNetworks;
     result.remove(' ');
     result.remove("\r");
@@ -231,7 +272,6 @@ QJsonObject AbstractDiagnostic::get_net_info(QString net)
     proc.waitForFinished(5000);
     
     QString result = proc.readAll();
-    
     // ---------- Status ----------------
     QRegularExpression rx_state(R"(.*current: ([A-Z,_]+).*)");
     QRegularExpression rx_addr(R"(.*current_addr: (.+))");

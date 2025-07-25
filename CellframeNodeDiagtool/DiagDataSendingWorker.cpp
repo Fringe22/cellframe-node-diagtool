@@ -1,4 +1,5 @@
 #include "DiagDataSendingWorker.h"
+#include "DiagDataManager.h"
 
 static quint64 port = 8040;
 
@@ -13,7 +14,6 @@ DiagDataSendingWorker::DiagDataSendingWorker(QTcpServer *parent)
     startServer();
     f_sendingDataToServer = QSettings().value("send_data_flag", true).toBool();
 
-    m_urls = QStringList()<<"https://telemetry.cellframe.net/diag_report"<< "https://engine-minkowski.kelvpn.com/diag_report";
     m_netMngr = new QNetworkAccessManager(this);
     connect(m_netMngr, &QNetworkAccessManager::finished, this, [=](QNetworkReply*r) {
         qDebug() <<"Data sent. " << r->error();
@@ -96,6 +96,8 @@ void DiagDataSendingWorker::onReadyRead()
 
 void DiagDataSendingWorker::sendData(QJsonDocument diagdata, QString mac, bool sendLastClient)
 {
+    QJsonArray telemetryUrls = DiagDataManager::getInstance().getValueByKey("telemetry_urls").toJsonArray();
+
     if(serverStatus && s_tcpSocketList.length())
     {
         if(sendLastClient)
@@ -111,9 +113,9 @@ void DiagDataSendingWorker::sendData(QJsonDocument diagdata, QString mac, bool s
     if(!f_sendingDataToServer)
         return;
 
-    for (const auto &url_s : qAsConst(m_urls))
+    for (const auto &url_s : qAsConst(telemetryUrls))
     {
-        QUrl url = QUrl(url_s);
+        QUrl url = QUrl(url_s.toString());
 
         auto req = QNetworkRequest(url);
         req.setHeader(QNetworkRequest::ContentTypeHeader,"application/x-www-form-urlencoded");
@@ -123,4 +125,13 @@ void DiagDataSendingWorker::sendData(QJsonDocument diagdata, QString mac, bool s
         m_netMngr->post(req, diagdata.toJson());
         qDebug()<<"Post request by url: " << url.toString();
     }
+}
+
+void DiagDataSendingWorker::sendNotifyData(QJsonDocument notifyData, QString urlNotify)
+{
+    QUrl url = QUrl(urlNotify);
+    auto req = QNetworkRequest(url);
+    req.setHeader(QNetworkRequest::ContentTypeHeader,"application/x-www-form-urlencoded");
+    m_netMngr->post(req, notifyData.toJson());
+    qDebug()<<"Post request by url: " << url.toString();
 }

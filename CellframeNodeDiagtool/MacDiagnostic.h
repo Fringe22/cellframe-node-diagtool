@@ -12,6 +12,7 @@
 #include <time.h>
 #include <mach/mach_time.h>
 
+
 using namespace std;
 
 
@@ -23,13 +24,12 @@ public:
 
 private:
     QJsonObject get_sys_info();
-    QJsonObject get_process_info(int totalRam);
+    QJsonObject get_process_info(long proc_id = 0, int totalRam = 0);
+    QJsonObject get_disk_info();
+    long get_pid();
 
     //cpu
     float calculate_cpu_load(unsigned long long idleTick, unsigned long long totakTicks );
-
-private slots:
-    void info_update();
 
 };
 

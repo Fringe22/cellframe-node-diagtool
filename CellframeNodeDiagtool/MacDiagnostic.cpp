@@ -1,5 +1,7 @@
 #include "MacDiagnostic.h"
-
+#include <sys/stat.h>
+#include <filesystem>
+#include <unistd.h>
 static unsigned long long _previousTotalTicks = 0;
 static unsigned long long _previousIdleTicks = 0;
 
@@ -11,51 +13,36 @@ MacDiagnostic::MacDiagnostic(AbstractDiagnostic *parent)
             Qt::QueuedConnection);
 }
 
-void MacDiagnostic::info_update()
+#include <filesystem>
+
+long MacDiagnostic::get_pid()
 {
-//    qInfo()<<"MacDiagnostic::info_update ";
-
-    QJsonObject proc_info;
-    QJsonObject sys_info;
-    QJsonObject cli_info;
-    QJsonObject full_info;
-
-
-    sys_info = get_sys_info();
-    sys_info.insert("mac", s_mac);
-
-    QFile file(s_jsonFilePath);
-    if(file.open(QIODevice::ReadOnly | QIODevice::Text))
-    {
-        QJsonParseError err;
-        QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &err);
-        file.close();
-
-        if(err.error == QJsonParseError::NoError && !doc.isEmpty())
-            sys_info.insert("data", doc.object());
-        else
-            qWarning()<<err.errorString();
-    }
-
-    QJsonObject obj = sys_info["memory"].toObject();
-    int mem = obj["total"].toString().toUInt();;
-
-    proc_info = get_process_info(mem);
-    proc_info.insert("roles", roles_processing());
-
-    if(s_node_status)
-    {
-        cli_info = get_cli_info();
-        full_info.insert("cli_data", cli_info);
-    }
-
-    full_info.insert("system", sys_info);
-    full_info.insert("process", proc_info);
-
-    s_full_info.setObject(full_info);
-
-    emit data_updated(s_full_info);
+    return getpid();
 }
+
+QJsonObject MacDiagnostic::get_disk_info()
+{
+    QString path = "/opt/cellframe-node";
+
+    QString apath = QDir(path).absolutePath();
+    std::error_code ec;
+    const std::filesystem::space_info si = std::filesystem::space(apath.toStdString(), ec);
+    
+    
+    quint64 total     = si.capacity;
+    quint64 free      = si.free;
+    quint64 available = si.available;
+    quint64 used      = si.free - si.available;
+
+    QJsonObject diskObj;
+    diskObj.insert("total",     QString::number(total));
+    diskObj.insert("free",      QString::number(free));
+    diskObj.insert("available", QString::number(available));
+    diskObj.insert("used",      QString::number(used));
+
+    return diskObj;
+}
+
 
 QJsonObject MacDiagnostic::get_sys_info()
 {
@@ -161,7 +148,8 @@ float MacDiagnostic::calculate_cpu_load(unsigned long long idleTicks, unsigned l
 /// ---------------------------------------------------------------
 ///        Process info
 /// ---------------------------------------------------------------
-QJsonObject MacDiagnostic::get_process_info(int totalRam)
+QJsonObject MacDiagnostic::get_process_info(    long proc_id,
+                                                int totalRam)
 {
 //    qInfo()<<"MacDiagnostic::get_process_info ";
     QJsonObject process_info;

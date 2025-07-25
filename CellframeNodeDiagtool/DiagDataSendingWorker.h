@@ -11,6 +11,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
+#include <QJsonArray>
 
 #include <QNetworkAccessManager>
 #include <QHttpPart>
@@ -24,6 +25,7 @@ public:
     explicit DiagDataSendingWorker(QTcpServer *parent = nullptr);
 
     void sendData(QJsonDocument diagdata, QString mac, bool sendLastClient = false);
+    void sendNotifyData(QJsonDocument notifyData, QString urlNotify);
 
 private slots:
     void startServer();
@@ -35,7 +37,6 @@ private:
     QTimer *s_timer_restart;
     QList<QTcpSocket*> s_tcpSocketList;
 
-    QStringList m_urls;
     QNetworkAccessManager *m_netMngr;
 
     bool f_sendingDataToServer{true};
