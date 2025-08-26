@@ -104,7 +104,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
 if(UNIX)
-    if(DARWIN)
+    if(APPLE)
         add_definitions(-DCLI_PATH="./cellframe-node-cli")
         add_executable(${PROJECT_NAME}
             ./CellframeNodeDiagtool/DiagnosticWorker.cpp
@@ -117,10 +117,8 @@ if(UNIX)
             ./CellframeNodeTray/Resources.qrc
             ./main.cpp
         )
-    endif()
-
-    if(LINUX)
-        # Change CLI_PATH to point to cellframe-tools
+    else()
+        # Linux and other UNIX systems
         add_definitions(-DCLI_PATH="/opt/cellframe-node/bin/cellframe-node-cli")
         add_executable(${PROJECT_NAME}
             ./CellframeNodeDiagtool/DiagnosticWorker.cpp
