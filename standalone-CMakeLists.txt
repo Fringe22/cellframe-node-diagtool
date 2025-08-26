@@ -170,5 +170,15 @@ endif()
 # Install binary to cellframe-tools
 INSTALL(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)
 
+# Install service files and scripts
+INSTALL(FILES cellframe-diagtool.service DESTINATION ${CMAKE_INSTALL_PREFIX}/share)
+INSTALL(FILES cellframe-tray.service DESTINATION ${CMAKE_INSTALL_PREFIX}/share)
+INSTALL(PROGRAMS install.sh DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)
+
+# macOS plist file (if present)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/com.demlabs.cellframe-diagtool.plist")
+    INSTALL(FILES com.demlabs.cellframe-diagtool.plist DESTINATION ${CMAKE_INSTALL_PREFIX}/share)
+endif()
+
 INCLUDE(CPack)
 
