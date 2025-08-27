@@ -149,6 +149,11 @@ cp -r ${HERE}/CellframeNodeDiagtool ${BUILD_DIR}/build/
 cp -r ${HERE}/CellframeNodeTray ${BUILD_DIR}/build/
 cp ${HERE}/main.cpp ${BUILD_DIR}/build/
 cp ${HERE}/install.sh ${BUILD_DIR}/build/
+# Copy service files
+cp ${HERE}/cellframe-diagtool.service ${BUILD_DIR}/build/
+cp ${HERE}/cellframe-tray.service ${BUILD_DIR}/build/
+# Copy plist file if it exists
+[ -f ${HERE}/com.demlabs.cellframe-diagtool.plist ] && cp ${HERE}/com.demlabs.cellframe-diagtool.plist ${BUILD_DIR}/build/ || true
 echo "Running: ${CMAKE[@]} . ${BUILD_OPTIONS[@]}"
 "${CMAKE[@]}" . ${BUILD_OPTIONS[@]}
 
