@@ -14,10 +14,8 @@ stages:
     - package
     - publish
 
-# Base templates
+# Base templates - using any available runners
 .ci-polygon:
-  tags:
-     - ci-polygon
 
 .diagtool-build:
   extends: .ci-polygon
