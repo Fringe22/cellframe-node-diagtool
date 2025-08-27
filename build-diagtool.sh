@@ -53,6 +53,13 @@ while [[ $# -gt 0 ]]; do
       shift # past argument
       shift # past value
       ;;
+    --target)
+      if [[ "$2" != "" && "$2" != -* ]]; then
+        TARGET="$2"
+        shift # past value
+      fi
+      shift # past argument
+      ;;
     *)
       POSITIONAL_ARGS+=("$1") # save positional arg
       shift # past argument

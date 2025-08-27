@@ -1,0 +1,287 @@
+# Cellframe Diagtool Independent CI/CD Pipeline
+variables:
+    GIT_SUBMODULE_STRATEGY: none  # diagtool is standalone now
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+stages:
+    - build
+    - package
+    - publish
+
+# Base templates
+.ci-polygon:
+  tags:
+     - ci-polygon
+
+.diagtool-build:
+  extends: .ci-polygon
+  stage: build
+  timeout: 1 hour
+  interruptible: true
+  variables:
+    BUILD_TYPE: "release"
+  before_script:
+    - echo "Building Cellframe Diagtool standalone"
+    - echo "Platform: $CI_JOB_NAME"
+    - echo "Build type: $BUILD_TYPE"
+  artifacts:
+    paths:
+      - build_diagtool_*/*
+    expire_in: 1 day
+    when: always
+  
+.diagtool-package:
+  extends: .ci-polygon  
+  stage: package
+  timeout: 30 minutes
+  interruptible: true
+  artifacts:
+    paths:
+      - build_diagtool_*/*.deb
+      - build_diagtool_*/*.dmg  
+      - build_diagtool_*/*.exe
+      - build_diagtool_*/*.msi
+    expire_in: 1 week
+    when: always
+
+# Linux AMD64 builds
+amd64:linux.release:
+    extends: .diagtool-build
+    image: demlabs/debian/amd64:qt5
+    before_script:
+      - /opt/buildtools/prepare_environment.sh amd64-linux
+      - echo "Building Cellframe Diagtool standalone"
+      - echo "Platform: $CI_JOB_NAME"
+      - echo "Build type: $BUILD_TYPE"
+    script:
+      - echo "Building diagtool for Linux AMD64 Release"
+      - ./build-diagtool.sh release
+      - echo "Build completed successfully"
+    artifacts:
+      paths:
+        - build_diagtool_linux_release/*
+      expire_in: 1 day
+
+amd64:linux.release:package:
+    extends: .diagtool-package
+    image: demlabs/debian/amd64:qt5
+    dependencies:
+      - amd64:linux.release
+    before_script:
+      - /opt/buildtools/prepare_environment.sh amd64-linux
+    script:
+      - echo "Packaging diagtool for Linux AMD64"
+      - ./pack-diagtool.sh release
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-diagtool/$CI_COMMIT_REF_NAME/ build_diagtool_*/*.deb
+    artifacts:
+      paths:
+        - build_diagtool_linux_release/*.deb
+
+amd64:linux.debug:
+    extends: .diagtool-build
+    image: demlabs/debian/amd64:qt5
+    variables:
+      BUILD_TYPE: "debug"
+    before_script:
+      - /opt/buildtools/prepare_environment.sh amd64-linux
+      - echo "Building Cellframe Diagtool standalone"
+      - echo "Platform: $CI_JOB_NAME"
+      - echo "Build type: $BUILD_TYPE"
+    script:
+      - echo "Building diagtool for Linux AMD64 Debug"
+      - ./build-diagtool.sh debug
+      - echo "Debug build completed successfully"
+    artifacts:
+      paths:
+        - build_diagtool_linux_debug/*
+      expire_in: 1 day
+
+amd64:linux.debug:package:
+    extends: .diagtool-package
+    image: demlabs/debian/amd64:qt5
+    dependencies:
+      - amd64:linux.debug
+    before_script:
+      - /opt/buildtools/prepare_environment.sh amd64-linux
+    script:
+      - echo "Packaging diagtool for Linux AMD64 Debug"
+      - ./pack-diagtool.sh debug
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-diagtool/$CI_COMMIT_REF_NAME/ build_diagtool_*/*.deb
+    artifacts:
+      paths:
+        - build_diagtool_linux_debug/*.deb
+
+# Linux ARM64 builds
+arm64:linux.release:
+    extends: .diagtool-build
+    image: demlabs/debian/arm64:qt5
+    before_script:
+      - /opt/buildtools/prepare_environment.sh arm64-linux
+      - echo "Building Cellframe Diagtool standalone"
+      - echo "Platform: $CI_JOB_NAME"
+      - echo "Build type: $BUILD_TYPE"
+    script:
+      - echo "Building diagtool for Linux ARM64"
+      - ./build-diagtool.sh release
+      - echo "ARM64 build completed successfully"
+    artifacts:
+      paths:
+        - build_diagtool_linux_release/*
+      expire_in: 1 day
+
+arm64:linux.release:package:
+    extends: .diagtool-package
+    image: demlabs/debian/arm64:qt5
+    dependencies:
+      - arm64:linux.release
+    before_script:
+      - /opt/buildtools/prepare_environment.sh arm64-linux
+    script:
+      - echo "Packaging diagtool for Linux ARM64"
+      - ./pack-diagtool.sh release
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-diagtool/$CI_COMMIT_REF_NAME/ build_diagtool_*/*.deb
+    artifacts:
+      paths:
+        - build_diagtool_linux_release/*.deb
+
+# Linux ARM32 builds
+armhf:linux.release:
+    extends: .diagtool-build
+    image: demlabs/debian/arm32:qt5
+    before_script:
+      - /opt/buildtools/prepare_environment.sh armhf-linux
+      - echo "Building Cellframe Diagtool standalone"
+      - echo "Platform: $CI_JOB_NAME"
+      - echo "Build type: $BUILD_TYPE"
+    script:
+      - echo "Building diagtool for Linux ARMHF"
+      - ./build-diagtool.sh release
+      - echo "ARMHF build completed successfully"
+    artifacts:
+      paths:
+        - build_diagtool_linux_release/*
+      expire_in: 1 day
+
+armhf:linux.release:package:
+    extends: .diagtool-package
+    image: demlabs/debian/arm32:qt5
+    dependencies:
+      - armhf:linux.release
+    before_script:
+      - /opt/buildtools/prepare_environment.sh armhf-linux
+    script:
+      - echo "Packaging diagtool for Linux ARMHF"
+      - ./pack-diagtool.sh release
+      - /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-diagtool/$CI_COMMIT_REF_NAME/ build_diagtool_*/*.deb
+    artifacts:
+      paths:
+        - build_diagtool_linux_release/*.deb
+
+# macOS builds (if OSXCROSS is available)
+amd64:osx.release:
+    extends: .diagtool-build
+    image: demlabs/debian/amd64:osx-qt5
+    before_script:
+      - /opt/buildtools/prepare_environment.sh amd64-osx
+      - echo "Building Cellframe Diagtool standalone"
+      - echo "Platform: $CI_JOB_NAME"
+      - echo "Build type: $BUILD_TYPE"
+    script:
+      - echo "Building diagtool for macOS AMD64"
+      - ./build-diagtool.sh release --target osx
+      - echo "macOS build completed successfully"
+    artifacts:
+      paths:
+        - build_diagtool_osx_release/*
+      expire_in: 1 day
+    rules:
+      - if: $CI_COMMIT_REF_NAME =~ /.*$/ && $ENABLE_MACOS_BUILDS == "true"
+
+amd64:osx.release:package:
+    extends: .diagtool-package
+    image: demlabs/debian/amd64:osx-qt5
+    dependencies:
+      - amd64:osx.release
+    before_script:
+      - /opt/buildtools/prepare_environment.sh amd64-osx
+    script:
+      - echo "Packaging diagtool for macOS"
+      - ./pack-diagtool.sh release --target osx
+      - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-diagtool/$CI_COMMIT_REF_NAME/ build_diagtool_*/*.dmg
+    artifacts:
+      paths:
+        - build_diagtool_osx_release/*.dmg
+    rules:
+      - if: $CI_COMMIT_REF_NAME =~ /.*$/ && $ENABLE_MACOS_BUILDS == "true"
+
+# Windows builds (if MinGW is available) 
+amd64:windows.release:
+    extends: .diagtool-build
+    image: demlabs/debian/amd64:mingw-qt5
+    before_script:
+      - /opt/buildtools/prepare_environment.sh amd64-windows
+      - echo "Building Cellframe Diagtool standalone"
+      - echo "Platform: $CI_JOB_NAME"
+      - echo "Build type: $BUILD_TYPE"
+    script:
+      - echo "Building diagtool for Windows AMD64"
+      - ./build-diagtool.sh release --target windows
+      - echo "Windows build completed successfully"
+    artifacts:
+      paths:
+        - build_diagtool_windows_release/*
+      expire_in: 1 day
+    rules:
+      - if: $CI_COMMIT_REF_NAME =~ /.*$/ && $ENABLE_WINDOWS_BUILDS == "true"
+
+amd64:windows.release:package:
+    extends: .diagtool-package
+    image: demlabs/debian/amd64:mingw-qt5
+    dependencies:
+      - amd64:windows.release
+    before_script:
+      - /opt/buildtools/prepare_environment.sh amd64-windows
+    script:
+      - echo "Packaging diagtool for Windows"
+      - ./pack-diagtool.sh release --target windows
+      - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-diagtool/$CI_COMMIT_REF_NAME/ build_diagtool_*/*.exe
+    artifacts:
+      paths:
+        - build_diagtool_windows_release/*.exe
+        - build_diagtool_windows_release/*.msi
+    rules:
+      - if: $CI_COMMIT_REF_NAME =~ /.*$/ && $ENABLE_WINDOWS_BUILDS == "true"
+
+# Publish stage for creating releases
+publish:artifacts:
+    extends: .ci-polygon
+    stage: publish
+    script:
+      - echo "Publishing diagtool artifacts for branch $CI_COMMIT_REF_NAME"
+      - echo "Linux packages:"
+      - find . -name "*.deb" -type f || echo "No DEB packages found"
+      - echo "macOS packages:"  
+      - find . -name "*.dmg" -type f || echo "No DMG packages found"
+      - echo "Windows packages:"
+      - find . -name "*.exe" -o -name "*.msi" -type f || echo "No Windows packages found"
+      - echo "Artifacts published successfully"
+    artifacts:
+      paths:
+        - build_diagtool_*/*.deb
+        - build_diagtool_*/*.dmg
+        - build_diagtool_*/*.exe  
+        - build_diagtool_*/*.msi
+      expire_in: 1 month
+    dependencies:
+      - amd64:linux.release:package
+      - amd64:linux.debug:package
+      - arm64:linux.release:package
+      - armhf:linux.release:package
+    rules:
+      - if: $CI_COMMIT_REF_NAME == "develop" || $CI_COMMIT_REF_NAME == "master" || $CI_COMMIT_REF_NAME =~ /^release-.*$/
