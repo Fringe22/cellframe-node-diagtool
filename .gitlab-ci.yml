@@ -53,8 +53,8 @@ amd64:linux.release:
     before_script:
       - /opt/buildtools/prepare_environment.sh amd64-linux
       - echo "Building Cellframe Diagtool standalone"
-      - echo "Platform: $CI_JOB_NAME"
-      - echo "Build type: $BUILD_TYPE"
+      - 'echo "Platform: $CI_JOB_NAME"'
+      - 'echo "Build type: $BUILD_TYPE"'
     script:
       - echo "Building diagtool for Linux AMD64 Release"
       - ./build-diagtool.sh release
@@ -87,8 +87,8 @@ amd64:linux.debug:
     before_script:
       - /opt/buildtools/prepare_environment.sh amd64-linux
       - echo "Building Cellframe Diagtool standalone"
-      - echo "Platform: $CI_JOB_NAME"
-      - echo "Build type: $BUILD_TYPE"
+      - 'echo "Platform: $CI_JOB_NAME"'
+      - 'echo "Build type: $BUILD_TYPE"'
     script:
       - echo "Building diagtool for Linux AMD64 Debug"
       - ./build-diagtool.sh debug
@@ -120,8 +120,8 @@ arm64:linux.release:
     before_script:
       - /opt/buildtools/prepare_environment.sh arm64-linux
       - echo "Building Cellframe Diagtool standalone"
-      - echo "Platform: $CI_JOB_NAME"
-      - echo "Build type: $BUILD_TYPE"
+      - 'echo "Platform: $CI_JOB_NAME"'
+      - 'echo "Build type: $BUILD_TYPE"'
     script:
       - echo "Building diagtool for Linux ARM64"
       - ./build-diagtool.sh release
@@ -153,8 +153,8 @@ armhf:linux.release:
     before_script:
       - /opt/buildtools/prepare_environment.sh armhf-linux
       - echo "Building Cellframe Diagtool standalone"
-      - echo "Platform: $CI_JOB_NAME"
-      - echo "Build type: $BUILD_TYPE"
+      - 'echo "Platform: $CI_JOB_NAME"'
+      - 'echo "Build type: $BUILD_TYPE"'
     script:
       - echo "Building diagtool for Linux ARMHF"
       - ./build-diagtool.sh release
@@ -186,8 +186,8 @@ amd64:osx.release:
     before_script:
       - /opt/buildtools/prepare_environment.sh amd64-osx
       - echo "Building Cellframe Diagtool standalone"
-      - echo "Platform: $CI_JOB_NAME"
-      - echo "Build type: $BUILD_TYPE"
+      - 'echo "Platform: $CI_JOB_NAME"'
+      - 'echo "Build type: $BUILD_TYPE"'
     script:
       - echo "Building diagtool for macOS AMD64"
       - ./build-diagtool.sh release --target osx
@@ -223,8 +223,8 @@ amd64:windows.release:
     before_script:
       - /opt/buildtools/prepare_environment.sh amd64-windows
       - echo "Building Cellframe Diagtool standalone"
-      - echo "Platform: $CI_JOB_NAME"
-      - echo "Build type: $BUILD_TYPE"
+      - 'echo "Platform: $CI_JOB_NAME"'
+      - 'echo "Build type: $BUILD_TYPE"'
     script:
       - echo "Building diagtool for Windows AMD64"
       - ./build-diagtool.sh release --target windows
