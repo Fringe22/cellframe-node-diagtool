@@ -115,3 +115,4 @@ echo "Log files:"
 echo "  - System logs: journalctl -u cellframe-diagtool"
 echo "  - User logs: journalctl --user -u cellframe-tray"
 
+

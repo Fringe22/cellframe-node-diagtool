@@ -144,3 +144,4 @@ echo "Manual service management:"
 echo "  sudo systemctl [start|stop|restart|status] cellframe-diagtool"
 echo "  systemctl --user [start|stop|restart|status] cellframe-tray"
 
+
