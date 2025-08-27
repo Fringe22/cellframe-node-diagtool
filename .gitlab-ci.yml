@@ -14,11 +14,8 @@ stages:
     - package
     - publish
 
-# Base templates - using any available runners
-.ci-polygon:
-
+# Base templates
 .diagtool-build:
-  extends: .ci-polygon
   stage: build
   timeout: 1 hour
   interruptible: true
@@ -31,7 +28,6 @@ stages:
     when: always
   
 .diagtool-package:
-  extends: .ci-polygon  
   stage: package
   timeout: 30 minutes
   interruptible: true
@@ -254,7 +250,6 @@ amd64:windows.release:package:
 
 # Publish stage for creating releases
 publish:artifacts:
-    extends: .ci-polygon
     stage: publish
     script:
       - echo "Publishing diagtool artifacts for branch $CI_COMMIT_REF_NAME"
