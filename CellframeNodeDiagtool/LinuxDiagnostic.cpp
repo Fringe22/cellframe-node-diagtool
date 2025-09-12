@@ -132,7 +132,8 @@ QString LinuxDiagnostic::get_running(char* pid)
     int fd;
     char c;
 
-    sprintf(tbuf, "/proc/%s/stat", pid);
+    // Security fix: use safe sprintf
+    snprintf(tbuf, sizeof(tbuf), "/proc/%s/stat", pid);
     fd = open(tbuf, O_RDONLY, 0);
     if (fd == -1) return QString("no open");
 
@@ -160,7 +161,8 @@ QString LinuxDiagnostic::get_proc_path(long pid) // work with root
 {
     char exePath[PATH_MAX];
     char arg1[20];
-    sprintf( arg1, "/proc/%ld/exe", pid );
+    // Security fix: use safe sprintf
+    snprintf( arg1, sizeof(arg1), "/proc/%ld/exe", pid );
     ssize_t len = ::readlink(arg1, exePath, sizeof(exePath));
     if (len == -1 || len == sizeof(exePath))
         len = 0;
@@ -200,7 +202,8 @@ QJsonObject LinuxDiagnostic::get_process_info(long proc_id, int totalRam)
 
    // 'file' stat seems to give the most reliable results
    char arg1[20];
-   sprintf( arg1, "/proc/%ld/stat", proc_id );
+   // Security fix: use safe sprintf
+   snprintf( arg1, sizeof(arg1), "/proc/%ld/stat", proc_id );
    ifstream stat_stream(arg1,ios_base::in);
 
    // dummy vars for leading entries in stat that we don't care about
