@@ -12,7 +12,7 @@ bool SingleApplicationTest(const QString &appName)
     static QSystemSemaphore semaphore("<"+appName+" uniq semaphore id>", 1);
     semaphore.acquire();
 
-#ifndef Q_OS_WIN32
+#ifndef _WIN32
     QSharedMemory nix_fix_shared_memory("<"+appName+" uniq memory id>");
     if(nix_fix_shared_memory.attach())
     {

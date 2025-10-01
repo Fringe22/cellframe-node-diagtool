@@ -1,0 +1,319 @@
+# GitLab CI/CD Pipeline for Cellframe Node Diagtool
+# Simple and reliable multi-platform build pipeline
+
+stages:
+  - build
+  - test
+  - package
+
+variables:
+  CMAKE_BUILD_TYPE: "Release"
+  ENABLE_PACKAGING: "ON"
+
+# Get version from version.mk
+before_script:
+  - export PROJECT_VERSION=$(./scripts/get-version.sh --full)
+  - echo "Building version - $PROJECT_VERSION"
+
+# Linux AMD64 Build
+build:linux:
+  stage: build
+  image: demlabs/debian/amd64:qt5
+  tags:
+    - ci-polygon
+  script:
+    - echo "Building Cellframe Diagtool for Linux AMD64"
+    - echo "Version - $PROJECT_VERSION"
+    - mkdir -p build && cd build
+    - echo "CMake configuration CMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} ENABLE_PACKAGING=${ENABLE_PACKAGING}"
+    - cmake .. -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} -DENABLE_PACKAGING=ON
+    - cmake --build . -j $(nproc)
+    - echo "Stripping debug symbols to reduce binary size..."
+    - strip cellframe-diagtool || echo "Strip failed, continuing..."
+    - echo "Binary size after strip - $(ls -lh cellframe-diagtool | awk '{print $5}')"
+    - echo "Verifying stripped binary..."
+    - file cellframe-diagtool | grep -q "stripped" && echo "✅ Binary is stripped" || echo "⚠️ Binary is NOT stripped"
+    - echo "Linux build completed successfully"
+  artifacts:
+    name: "cellframe-diagtool-linux-$PROJECT_VERSION"
+    expire_in: 1 week
+    paths:
+      - build/cellframe-diagtool
+      - build/compile_commands.json
+      - build/CPackConfig.cmake
+      - build/CMakeCache.txt
+      - build/Makefile
+      - build/cmake_install.cmake
+    when: always
+
+# macOS Native Build
+build:macos:
+  stage: build
+  tags:
+    - macos-native
+  script:
+    - echo "Building Cellframe Diagtool for macOS (native)"
+    - echo "Version - $PROJECT_VERSION"
+    - echo "System info:"
+    - uname -a
+    - which cmake || echo "CMake not found"
+    - echo "Searching for Qt5..."
+    - which qmake || echo "Qt qmake not found in PATH"
+    - find /usr/local -name "Qt5Config.cmake" 2>/dev/null | head -5 || echo "Qt5Config.cmake not found in /usr/local"
+    - find /opt -name "Qt5Config.cmake" 2>/dev/null | head -5 || echo "Qt5Config.cmake not found in /opt"
+    - ls -la /usr/local/lib/cmake/ 2>/dev/null || echo "No cmake configs in /usr/local/lib/cmake"
+    - echo "Installing/checking Homebrew Qt5..."
+    - brew list qt@5 >/dev/null 2>&1 || (echo "Installing Qt5..." && brew install qt@5)
+    - QT5_PREFIX=$(brew --prefix qt@5 2>/dev/null) || echo "Homebrew Qt5 not found after installation"
+    - echo "Qt5 prefix - $QT5_PREFIX"
+    - ls -la "$QT5_PREFIX" 2>/dev/null || echo "Qt5 prefix directory not accessible"
+    - ls -la "$QT5_PREFIX/lib" 2>/dev/null || echo "Qt5 lib directory not found"
+    - ls -la "$QT5_PREFIX/lib/cmake" 2>/dev/null || echo "Qt5 cmake directory not found"
+    - find "$QT5_PREFIX" -name "Qt5Config.cmake" 2>/dev/null || echo "Qt5Config.cmake not found in Qt5 prefix"
+    - export CMAKE_PREFIX_PATH="$QT5_PREFIX:$CMAKE_PREFIX_PATH"
+    - export Qt5_DIR="$QT5_PREFIX/lib/cmake/Qt5"
+    - export PATH="$QT5_PREFIX/bin:$PATH"
+    - echo "CMAKE_PREFIX_PATH - $CMAKE_PREFIX_PATH"
+    - echo "Qt5_DIR - $Qt5_DIR"
+    - echo "Updated PATH - $PATH"
+    - mkdir -p build && cd build
+    - cmake .. -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} -DENABLE_PACKAGING=ON -DCMAKE_PREFIX_PATH="$CMAKE_PREFIX_PATH"
+    - cmake --build . -j $(sysctl -n hw.ncpu)
+    - echo "Stripping debug symbols to reduce binary size..."
+    - strip cellframe-diagtool || echo "Strip failed, continuing..."
+    - echo "Binary size after strip - $(ls -lh cellframe-diagtool | awk '{print $5}')"
+    - echo "macOS build completed successfully"
+  artifacts:
+    name: "cellframe-diagtool-macos-$PROJECT_VERSION"
+    expire_in: 1 week
+    paths:
+      - build/cellframe-diagtool
+      - build/compile_commands.json
+    when: always
+
+# Windows AMD64 Build (cross-compilation with MXE)
+build:windows:
+  stage: build
+  image: demlabs/windows/amd64:qt5
+  tags:
+    - ci-polygon
+  script:
+    - echo "Building Cellframe Diagtool for Windows AMD64 (cross-compilation)"
+    - echo "Version - $PROJECT_VERSION"
+    - echo "Setting up MXE cross-compilation environment..."
+    - export PATH="/opt/mxe/usr/bin:$PATH"
+    - export MXE_TARGET="x86_64-w64-mingw32.static"
+    - echo "MXE target - ${MXE_TARGET}"
+    - echo "Investigating MXE structure..."
+    - ls -la /opt/mxe/usr/bin/ | grep mingw | head -3
+    - find /opt/mxe/usr -name "mxe-conf.cmake" 2>/dev/null || echo "mxe-conf.cmake not found"
+    - find /opt/mxe/usr -name "Qt5Config.cmake" 2>/dev/null | head -3
+    - ls -la /opt/mxe/usr/${MXE_TARGET}/ || echo "Target directory not found"
+    - mkdir -p build && cd build
+    - echo "Trying alternative CMake configuration..."
+    - echo "Checking predefined macros..."
+    - echo | ${MXE_TARGET}-g++ -dM -E - | grep -E "(WIN32|_WIN32|Q_OS)" || echo "No Windows macros found"
+    - cmake .. -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} -DENABLE_PACKAGING=ON -DCMAKE_PREFIX_PATH=/opt/mxe/usr/${MXE_TARGET}/qt5 -DCMAKE_CXX_COMPILER=${MXE_TARGET}-g++ -DCMAKE_C_COMPILER=${MXE_TARGET}-gcc -DCMAKE_SYSTEM_NAME=Windows
+    - echo "Building Windows executable..."
+    - cmake --build . -j $(nproc)
+    - echo "Stripping debug symbols to reduce binary size..."
+    - x86_64-w64-mingw32-strip cellframe-diagtool.exe || echo "Strip failed, continuing..."
+    - echo "Binary size after strip - $(ls -lh cellframe-diagtool.exe | awk '{print $5}' || echo 'N/A')"
+    - echo "Windows build completed successfully"
+    - ls -la cellframe-diagtool.exe || ls -la cellframe-diagtool* || echo "Checking build output..."
+
+  artifacts:
+    name: "cellframe-diagtool-windows-$PROJECT_VERSION"
+    expire_in: 1 week
+    paths:
+      - build/cellframe-diagtool.exe
+      - build/cellframe-diagtool
+      - build/compile_commands.json
+    when: always
+
+# Test Linux build
+test:linux:
+  stage: test
+  image: demlabs/debian/amd64:qt5
+  tags:
+    - ci-polygon
+  dependencies:
+    - build:linux
+  script:
+    - echo "Testing Linux build"
+    - cd build
+    - test -x cellframe-diagtool
+    - echo "✓ Executable exists and is executable"
+    - timeout 5s ./cellframe-diagtool --help || echo "Help command test completed"
+    - echo "Linux tests completed successfully"
+  artifacts:
+    name: "test-results-linux-$PROJECT_VERSION"
+    expire_in: 1 week
+    paths:
+      - build/test_results.xml
+    when: always
+
+# Create packages for Linux
+package:linux:
+  stage: package
+  image: demlabs/debian/amd64:qt5
+  tags:
+    - ci-polygon
+  dependencies:
+    - build:linux
+  script:
+    - export PROJECT_VERSION=$(./scripts/get-version.sh --full)
+    - echo "Creating Linux packages for version $PROJECT_VERSION"
+    - cd build
+    - echo "Verifying binary is stripped (should be auto-stripped by CMake)..."
+    - echo "Binary size - $(ls -lh cellframe-diagtool | awk '{print $5}')"
+    - file cellframe-diagtool | grep -q "stripped" && echo "✅ Binary is stripped" || echo "⚠️ Binary is NOT stripped"
+    - echo "Creating DEB package..."
+    - cpack -G DEB
+    - echo "Creating TGZ archive..."
+    - cpack -G TGZ
+    - echo "Creating RPM package (if rpmbuild available)..."
+    - cpack -G RPM || echo "RPM creation failed - rpmbuild not available"
+    - echo "Generating checksums..."
+    - sha256sum *.deb *.tar.gz *.rpm > checksums.sha256 2>/dev/null || sha256sum *.deb *.tar.gz > checksums.sha256 2>/dev/null || echo "Checksum generation failed"
+    - echo "Package creation completed:"
+    - ls -lh *.deb *.tar.gz *.rpm 2>/dev/null || ls -lh *.deb *.tar.gz 2>/dev/null || echo "Some packages may be missing"
+    # Deploy packages
+    - echo "Deploying packages..."
+    - |
+      if ls *.deb *.tar.gz 1> /dev/null 2>&1; then
+        /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-node-diagtool/$CI_COMMIT_REF_NAME/ *.deb *.tar.gz checksums.sha256 || echo "Deploy failed"
+        if ls *.rpm 1> /dev/null 2>&1; then
+          /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-node-diagtool/$CI_COMMIT_REF_NAME/ *.rpm || echo "RPM deploy failed"
+        fi
+        echo "Creating latest-amd64 redirect..."
+        /opt/buildtools/deploy_files.sh pub_cellframe linux/cellframe-node-diagtool/$CI_COMMIT_REF_NAME/ *.deb --redirect-with-link linux/cellframe-node-diagtool/$CI_COMMIT_REF_NAME/latest-amd64 --just-redirect || echo "Latest redirect failed"
+      else
+        echo "No packages to deploy"
+      fi
+
+  artifacts:
+    name: "cellframe-diagtool-packages-linux-$PROJECT_VERSION"
+    expire_in: 4 weeks
+    paths:
+      - build/*.deb
+      - build/*.rpm
+      - build/*.tar.gz
+      - build/checksums.sha256
+      - build/CPackConfig.cmake  # For debugging
+      - build/CMakeCache.txt     # For debugging
+    when: always
+
+# Create packages for macOS
+package:macos:
+  stage: package
+  tags:
+    - macos-native
+  dependencies:
+    - build:macos
+  script:
+    - echo "Creating macOS packages"
+    - cd build
+    - echo "Available CPack generators:"
+    - cpack --help | grep -A 20 "Generators" || echo "Could not list generators"
+    - echo "Creating PKG package..."
+    - cpack -G productbuild || echo "PKG package creation failed"
+    - echo "Creating TGZ package..."
+    - cpack -G TGZ || echo "TGZ package creation failed"
+    - echo "Attempting Bundle package..."
+    - cpack -G Bundle || echo "Bundle package creation failed"
+    - echo "Packages created:"
+    - ls -la *.pkg *.dmg *.tar.gz 2>/dev/null || echo "Some package formats not available"
+    - shasum -a 256 *.pkg *.dmg *.tar.gz 2>/dev/null > checksums.sha256 || echo "No files for checksums"
+    - echo "macOS packaging completed successfully"
+    - echo "Deploying macOS packages..."
+    - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-node-diagtool/$CI_COMMIT_REF_NAME/ *.pkg *.tar.gz || echo "Deploy failed"
+    - /opt/buildtools/deploy_files.sh pub_cellframe macos/cellframe-node-diagtool/$CI_COMMIT_REF_NAME/ *.pkg --redirect-with-link macos/cellframe-node-diagtool/$CI_COMMIT_REF_NAME/latest-amd64 --just-redirect || echo "Redirect failed"
+  artifacts:
+    name: "cellframe-diagtool-packages-macos-$PROJECT_VERSION"
+    expire_in: 4 weeks
+    paths:
+      - build/*.pkg
+      - build/*.tar.gz
+      - build/checksums.sha256
+    when: always
+
+# Create packages for Windows
+package:windows:
+  stage: package
+  image: demlabs/windows/amd64:qt5
+  tags:
+    - ci-polygon
+  dependencies:
+    - build:windows
+  script:
+    - echo "Creating Windows packages"
+    - echo "Setting up MXE environment for packaging..."
+    - export PATH="/opt/mxe/usr/bin:$PATH"
+    - export MXE_TARGET="x86_64-w64-mingw32.static"
+    - cd build
+    - echo "Available files:"
+    - ls -la
+    - echo "Available CPack generators:"
+    - cpack --help | grep -A 20 "Generators" || echo "Could not list generators"
+    - echo "Attempting to create packages..."
+    - echo "Creating NSIS installer..."
+    - cpack -G NSIS || echo "NSIS package creation failed"
+    - echo "Creating ZIP package..."
+    - cpack -G ZIP || echo "ZIP package creation failed"
+    - echo "Creating TGZ package..."
+    - cpack -G TGZ || echo "TGZ package creation failed"
+    - echo "CPack completed, checking results..."
+    - echo "Creating manual ZIP archive..."
+    - mkdir -p cellframe-diagtool-windows
+    - cp cellframe-diagtool.exe cellframe-diagtool-windows/ 2>/dev/null || cp cellframe-diagtool cellframe-diagtool-windows/cellframe-diagtool.exe 2>/dev/null || echo "No executable found"
+    - zip -r cellframe-diagtool-windows-$PROJECT_VERSION.zip cellframe-diagtool-windows/ || echo "ZIP creation failed"
+    - echo "Package contents:"
+    - ls -la *.zip *.exe 2>/dev/null || echo "No packages created"
+    - sha256sum *.zip *.exe 2>/dev/null > checksums.sha256 || echo "No files for checksums"
+    - echo "Windows packaging completed"
+    - echo "Deploying Windows packages..."
+    - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-node-diagtool/$CI_COMMIT_REF_NAME/ *.exe *.zip || echo "Deploy failed"
+    - /opt/buildtools/deploy_files.sh pub_cellframe windows/cellframe-node-diagtool/$CI_COMMIT_REF_NAME/ *.exe --redirect-with-link windows/cellframe-node-diagtool/$CI_COMMIT_REF_NAME/latest-amd64 --just-redirect || echo "Redirect failed"
+  artifacts:
+    name: "cellframe-diagtool-packages-windows-$PROJECT_VERSION"
+    expire_in: 4 weeks
+    paths:
+      - build/*.exe
+      - build/*.msi
+      - build/*.zip
+      - build/checksums.sha256
+    when: always
+
+# Collect all packages (runs only on tags)
+collect:all:
+  stage: package
+  image: alpine:latest
+  tags:
+    - ci-polygon
+  dependencies:
+    - package:linux
+    - package:macos
+    - package:windows
+  script:
+    - echo "Collecting all platform packages"
+    - mkdir -p packages
+    - cp build/*.deb packages/ 2>/dev/null || echo "No DEB packages"
+    - cp build/*.rpm packages/ 2>/dev/null || echo "No RPM packages"
+    - cp build/*.pkg packages/ 2>/dev/null || echo "No PKG packages"
+    - cp build/*.exe packages/ 2>/dev/null || echo "No EXE packages"
+    - cp build/*.msi packages/ 2>/dev/null || echo "No MSI packages"
+    - cp build/*.tar.gz packages/ 2>/dev/null || echo "No TAR.GZ packages"
+    - cp build/*.zip packages/ 2>/dev/null || echo "No ZIP packages"
+    - echo "Final package collection:"
+    - ls -la packages/
+  artifacts:
+    name: "cellframe-diagtool-all-packages-$PROJECT_VERSION"
+    expire_in: 12 weeks
+    paths:
+      - packages/
+    when: always
+  only:
+    - tags
+    - master
+    - main

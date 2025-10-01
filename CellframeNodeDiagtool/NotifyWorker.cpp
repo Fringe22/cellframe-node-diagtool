@@ -35,7 +35,7 @@ bool NotifyWorker::initConfTool()
     pathConftool = "/opt/cellframe-node/bin/cellframe-node-config";
 #elif defined (Q_OS_MACOS)
     pathConftool = "/Applications/CellframeNode.app/Contents/MacOS/cellframe-node-config";
-#elif defined (Q_OS_WIN)
+#elif defined(_WIN32)
     //HKLM "Software\${APP_NAME}" "Path"
     HKEY hKey;
     LONG lRes = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\cellframe-node\\", 0, KEY_READ, &hKey);

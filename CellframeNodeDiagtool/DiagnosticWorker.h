@@ -18,7 +18,7 @@
 
 #ifdef Q_OS_LINUX
     #include "LinuxDiagnostic.h"
-#elif defined Q_OS_WIN
+#elif defined(_WIN32)
     #include "WinDiagnostic.h"
 #elif defined Q_OS_MAC
     #include "MacDiagnostic.h"

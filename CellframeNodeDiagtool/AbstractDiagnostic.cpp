@@ -3,7 +3,7 @@
 
 #ifdef Q_OS_LINUX
 
-#elif defined(Q_OS_WIN)
+#elif defined(_WIN32)
 #include "registry.h"
 #endif
 

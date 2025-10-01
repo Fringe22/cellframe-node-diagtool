@@ -1,0 +1,34 @@
+#!/bin/bash
+set -e
+
+DAP_PREFIX="/opt/cellframe-node"
+
+# Check if cellframe-node is installed
+if [ ! -f "$DAP_PREFIX/bin/cellframe-node-cli" ]; then
+    echo "Error: cellframe-node-cli not found. Install cellframe-node first."
+    echo "DiagTool requires Cellframe Node to be installed and running."
+    exit 1
+fi
+
+# Setup systemd service
+if [ -e "$DAP_PREFIX/bin/cellframe-diagtool" ]; then
+    echo "Setting up cellframe-diagtool service"
+    
+    # Copy service file to systemd directory
+    if [ -f "$DAP_PREFIX/share/cellframe-diagtool.service" ]; then
+        cp "$DAP_PREFIX/share/cellframe-diagtool.service" /etc/systemd/system/
+        systemctl daemon-reload
+        systemctl enable cellframe-diagtool.service || true
+        
+        # Start service if cellframe-node is running
+        if systemctl is-active --quiet cellframe-node; then
+            systemctl start cellframe-diagtool || true
+            echo "Cellframe DiagTool service started"
+        else
+            echo "Cellframe DiagTool service enabled, will start when cellframe-node starts"
+        fi
+    fi
+fi
+
+echo "Cellframe DiagTool installation completed successfully"
+echo "The tool will monitor your Cellframe Node and provide diagnostic information"

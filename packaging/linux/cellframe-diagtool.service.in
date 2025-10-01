@@ -1,0 +1,21 @@
+[Unit]
+Description=Cellframe DiagTool
+After=network-online.target cellframe-node.service
+Wants=network-online.target
+Requires=cellframe-node.service
+
+[Service]
+WorkingDirectory=/opt/cellframe-node/
+ExecStart=@CMAKE_INSTALL_PREFIX@/@INSTALL_BIN_DIR@/@PROJECT_NAME@
+ExecStop=/bin/kill -SIGTERM $MAINPID
+Restart=always
+RestartSec=10
+User=root
+Group=root
+LogNamespace=cellframe
+
+# Capabilities for security
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE CAP_IPC_LOCK CAP_KILL CAP_LEASE CAP_MKNOD CAP_NET_ADMIN CAP_NET_BROADCAST CAP_NET_RAW CAP_SYS_NICE CAP_SYS_RAWIO CAP_SYSLOG CAP_WAKE_ALARM CAP_SYS_RESOURCE CAP_DAC_READ_SEARCH
+
+[Install]
+WantedBy=multi-user.target
