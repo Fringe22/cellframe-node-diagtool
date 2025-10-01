@@ -31,7 +31,7 @@ void DiagnosticWorker::init()
 
 #ifdef Q_OS_LINUX
     m_diagnostic = new LinuxDiagnostic();
-#elif defined Q_OS_WIN
+#elif defined(_WIN32)
     m_diagnostic = new WinDiagnostic();
 #elif defined Q_OS_MAC
     m_diagnostic = new MacDiagnostic();

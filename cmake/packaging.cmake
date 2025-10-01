@@ -1,0 +1,128 @@
+# Packaging configuration for Cellframe Node Diagtool
+# This file configures CPack for creating platform-specific packages
+
+message(STATUS "=== PACKAGING CONFIGURATION STARTED ===")
+include(InstallRequiredSystemLibraries)
+
+# Basic package information
+set(CPACK_PACKAGE_NAME "cellframe-diagtool")
+set(CPACK_PACKAGE_VENDOR "Demlabs")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Cellframe Node Diagnostic Tool")
+set(CPACK_PACKAGE_DESCRIPTION "A diagnostic and monitoring tool for Cellframe Node that collects system information, monitors node processes, and sends telemetry data. Requires cellframe-node to be installed.")
+set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
+set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR})
+set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH})
+set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
+set(CPACK_PACKAGE_CONTACT "support@demlabs.net")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://cellframe.net")
+
+message(STATUS "CPack package name: ${CPACK_PACKAGE_NAME}")
+message(STATUS "CPack package version: ${CPACK_PACKAGE_VERSION}")
+message(STATUS "CPack package description: ${CPACK_PACKAGE_DESCRIPTION_SUMMARY}")
+
+# License and readme
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
+
+# Package file name
+set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${CPACK_PACKAGE_VERSION}-${PLATFORM_NAME}")
+
+# Components
+set(CPACK_COMPONENTS_ALL Runtime Configuration Service Documentation)
+set(CPACK_COMPONENT_RUNTIME_DISPLAY_NAME "Cellframe Diagtool Executable")
+set(CPACK_COMPONENT_RUNTIME_DESCRIPTION "Main executable file")
+set(CPACK_COMPONENT_RUNTIME_REQUIRED TRUE)
+
+set(CPACK_COMPONENT_CONFIGURATION_DISPLAY_NAME "Configuration Files")
+set(CPACK_COMPONENT_CONFIGURATION_DESCRIPTION "Default configuration files")
+
+set(CPACK_COMPONENT_SERVICE_DISPLAY_NAME "Service Files")
+set(CPACK_COMPONENT_SERVICE_DESCRIPTION "System service configuration files")
+
+set(CPACK_COMPONENT_DOCUMENTATION_DISPLAY_NAME "Documentation")
+set(CPACK_COMPONENT_DOCUMENTATION_DESCRIPTION "Documentation and license files")
+
+# Platform-specific packaging
+if(WIN32)
+    # Windows NSIS installer
+    set(CPACK_GENERATOR "NSIS;ZIP")
+    set(CPACK_NSIS_PACKAGE_NAME "Cellframe Diagtool")
+    set(CPACK_NSIS_DISPLAY_NAME "Cellframe Node Diagnostic Tool")
+    set(CPACK_NSIS_HELP_LINK "https://cellframe.net/support")
+    set(CPACK_NSIS_URL_INFO_ABOUT "https://cellframe.net")
+    set(CPACK_NSIS_CONTACT "support@demlabs.net")
+    set(CPACK_NSIS_MODIFY_PATH ON)
+    set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
+    
+    # Windows service installation
+    set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
+        ExecWait '\\\"$INSTDIR\\\\service\\\\install-service.bat\\\"'
+    ")
+    set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "
+        ExecWait '\\\"$INSTDIR\\\\service\\\\uninstall-service.bat\\\"'
+    ")
+    
+    # Dependencies note
+    set(CPACK_NSIS_PACKAGE_DESCRIPTION "Requires Cellframe Node to be installed for full functionality")
+    
+elseif(APPLE)
+    # macOS package
+    set(CPACK_GENERATOR "productbuild;TGZ")
+    set(CPACK_PRODUCTBUILD_PACKAGE_NAME "Cellframe Diagtool")
+    set(CPACK_PRODUCTBUILD_IDENTITY_NAME "Developer ID Installer: Demlabs")
+    
+    # macOS specific settings
+    set(CPACK_PACKAGE_RELOCATABLE FALSE)
+    set(CPACK_SET_DESTDIR TRUE)
+    
+else()
+    # Linux packages
+    set(CPACK_GENERATOR "DEB;RPM;TGZ")
+    
+    # Try to avoid preinstall target issues
+    set(CPACK_SET_DESTDIR TRUE)
+    set(CPACK_INSTALL_PREFIX "/usr")
+    set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
+    
+    # Debian package configuration
+    set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Demlabs <support@demlabs.net>")
+    set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
+    set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "libqt5core5a (>= 5.15), libqt5network5 (>= 5.15), cellframe-node (>= 1.0.0)")
+    set(CPACK_DEBIAN_PACKAGE_SUGGESTS "systemd")
+    set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://cellframe.net")
+    
+    # Post-install scripts for systemd service
+    set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA 
+        "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/postinst;${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/prerm")
+    
+    # RPM package configuration
+    set(CPACK_RPM_PACKAGE_GROUP "Applications/System")
+    set(CPACK_RPM_PACKAGE_LICENSE "GPL-3.0")
+    set(CPACK_RPM_PACKAGE_URL "https://cellframe.net")
+    set(CPACK_RPM_PACKAGE_REQUIRES "qt5-qtbase >= 5.15, qt5-qtbase-network >= 5.15")
+    set(CPACK_RPM_PACKAGE_SUGGESTS "cellframe-node")
+    
+    # RPM post-install scripts
+    set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/rpm-postinst.sh")
+    set(CPACK_RPM_PRE_UNINSTALL_SCRIPT_FILE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/rpm-prerm.sh")
+    
+endif()
+
+# Source package
+set(CPACK_SOURCE_GENERATOR "TGZ;ZIP")
+set(CPACK_SOURCE_IGNORE_FILES
+    "/\\\\.git/"
+    "/\\\\.gitignore"
+    "/build/"
+    "/\\\\.vscode/"
+    "/\\\\.idea/"
+    "\\\\.DS_Store"
+    ".*~$"
+)
+
+message(STATUS "=== CALLING include(CPack) ===")
+include(CPack)
+message(STATUS "=== PACKAGING CONFIGURATION COMPLETED ===")
+message(STATUS "CPACK_PACKAGE_NAME: ${CPACK_PACKAGE_NAME}")
+message(STATUS "CPACK_PACKAGE_VERSION: ${CPACK_PACKAGE_VERSION}")

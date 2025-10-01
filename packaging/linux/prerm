@@ -1,0 +1,21 @@
+#!/bin/bash
+set -e
+
+# Stop and disable cellframe-diagtool service
+if systemctl is-active --quiet cellframe-diagtool; then
+    echo "Stopping cellframe-diagtool service"
+    systemctl stop cellframe-diagtool || true
+fi
+
+if systemctl is-enabled --quiet cellframe-diagtool; then
+    echo "Disabling cellframe-diagtool service"
+    systemctl disable cellframe-diagtool || true
+fi
+
+# Remove service file
+if [ -f "/etc/systemd/system/cellframe-diagtool.service" ]; then
+    rm -f /etc/systemd/system/cellframe-diagtool.service
+    systemctl daemon-reload || true
+fi
+
+echo "Cellframe DiagTool service removed"

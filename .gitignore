@@ -19,3 +19,30 @@ qrc_*
 rcc/*
 node_build
 build
+build-test/
+test-results/
+# Temporary build directories from development
+build-*/
+build-test/
+
+# Temporary DEB packages
+*.deb
+
+# Development/testing scripts
+monitor-docker-build.sh
+test-docker-build.sh
+watch-docker-build.sh
+clean-cellframe.sh
+test-clean-install.sh
+
+# Temporary files and packages
+*.tar.gz
+*.rpm
+temp-*
+
+# Temporary documentation
+CHEATSHEET.md
+GITLAB-ARTIFACTS.md
+PIPELINE-TEST.md
+QUICK-START.md
+README-RU.md

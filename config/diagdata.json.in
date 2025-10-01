@@ -1,0 +1,39 @@
+{
+    "category": "other",
+    "enabled": "true",
+    "send_data_delay": "30000",
+    "version": "@PROJECT_VERSION@",
+    "node_data_path": "@NODE_DATA_PATH@",
+    "cli_path": "@CLI_PATH@",
+    "telemetry_urls": [
+        "https://telemetry.cellframe.net/diag_report",
+        "https://engine-minkowski.kelvpn.com/diag_report"
+    ],
+    "notify_urls": [],
+    "allowed_data": {
+        "cli_data": true,
+        "system": true,
+        "process": true,
+        "roles": true
+    },
+    "network": {
+        "tcp_server_port": 8040,
+        "tcp_server_enabled": true,
+        "retry_attempts": 3,
+        "timeout_ms": 5000
+    },
+    "logging": {
+        "level": "info",
+        "file_enabled": false,
+        "console_enabled": true,
+        "max_file_size_mb": 10,
+        "max_files": 5
+    },
+    "security": {
+        "validate_ssl_certificates": true,
+        "allowed_hosts": [
+            "telemetry.cellframe.net",
+            "engine-minkowski.kelvpn.com"
+        ]
+    }
+}

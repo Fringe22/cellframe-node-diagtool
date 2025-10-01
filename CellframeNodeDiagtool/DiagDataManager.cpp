@@ -4,7 +4,7 @@
 #include <QJsonArray>
 #include <QFile>
 #include <QDebug>
-#ifdef Q_OS_WIN
+#ifdef _WIN32
 #include "registry.h"
 #endif
 
@@ -15,7 +15,7 @@ DiagDataManager::DiagDataManager()
 #ifdef Q_OS_LINUX
     s_nodeDataPath = "/opt/cellframe-node";
     s_sendedDataFilePath = "/tmp/lastSendedData.json";
-#elif defined(Q_OS_WIN)
+#elif defined(_WIN32)
     s_nodeDataPath = QString("%1/cellframe-node").arg(regGetUsrPath());
     s_sendedDataFilePath = QString("%1/cellframe-node/lastSendedDiagData.json").arg(regGetUsrPath());
 #elif defined(Q_OS_MACOS)
