@@ -271,7 +271,11 @@ package:windows:
   dependencies:
     - build:windows
   script:
+    - export PROJECT_VERSION=$(./scripts/get-version.sh --full)
+    - echo "Building version - $PROJECT_VERSION"
     - echo "Creating Windows packages"
+    - echo "Installing zip utility..."
+    - apt-get update -qq && apt-get install -y -qq zip
     - echo "Setting up MXE environment for packaging..."
     - export PATH="/opt/mxe/usr/bin:$PATH"
     - export MXE_TARGET="x86_64-w64-mingw32.static"
@@ -281,12 +285,15 @@ package:windows:
     - echo "Available CPack generators:"
     - cpack --help | grep -A 20 "Generators" || echo "Could not list generators"
     - echo "Attempting to create packages..."
+    - echo "Checking CMake cache and configuration..."
+    - ls -la CMakeCache.txt || echo "No CMakeCache.txt found"
+    - ls -la cmake_install.cmake || echo "No cmake_install.cmake found"
     - echo "Creating NSIS installer..."
-    - cpack -G NSIS || echo "NSIS package creation failed"
+    - cpack -G NSIS -C Release || echo "NSIS package creation failed"
     - echo "Creating ZIP package..."
-    - cpack -G ZIP || echo "ZIP package creation failed"
+    - cpack -G ZIP -C Release || echo "ZIP package creation failed"
     - echo "Creating TGZ package..."
-    - cpack -G TGZ || echo "TGZ package creation failed"
+    - cpack -G TGZ -C Release || echo "TGZ package creation failed"
     - echo "CPack completed, checking results..."
     - echo "Creating manual ZIP archive..."
     - mkdir -p cellframe-diagtool-windows

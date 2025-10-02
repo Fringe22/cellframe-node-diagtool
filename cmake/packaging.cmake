@@ -6,6 +6,7 @@ include(InstallRequiredSystemLibraries)
 
 # Basic package information
 set(CPACK_PACKAGE_NAME "cellframe-diagtool")
+set(CPACK_PROJECT_NAME "cellframe-diagtool")  # Required by CPack
 set(CPACK_PACKAGE_VENDOR "Demlabs")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Cellframe Node Diagnostic Tool")
 set(CPACK_PACKAGE_DESCRIPTION "A diagnostic and monitoring tool for Cellframe Node that collects system information, monitors node processes, and sends telemetry data. Requires cellframe-node to be installed.")
