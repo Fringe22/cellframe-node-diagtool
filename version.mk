@@ -4,7 +4,7 @@
 # Version components
 VERSION_MAJOR = 1
 VERSION_MINOR = 0
-VERSION_PATCH = 3
+VERSION_PATCH = 4
 
 # Build metadata (can be overridden by CI)
 VERSION_BUILD = 
@@ -13,7 +13,7 @@ VERSION_BUILD =
 VERSION = $(VERSION_MAJOR).$(VERSION_MINOR).$(VERSION_PATCH)$(if $(VERSION_BUILD),-$(VERSION_BUILD),)
 
 # Simple version for auto-versioning compatibility
-VERSION = 1.0.3
+VERSION = 1.0.4
 
 # Export variables for use in other makefiles and scripts
 export VERSION_MAJOR VERSION_MINOR VERSION_PATCH VERSION_BUILD VERSION
