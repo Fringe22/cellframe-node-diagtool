@@ -10,24 +10,39 @@ if [ ! -f "$DAP_PREFIX/bin/cellframe-node-cli" ]; then
     exit 1
 fi
 
-# Setup systemd service
-if [ -e "$DAP_PREFIX/bin/cellframe-diagtool" ]; then
-    echo "Setting up cellframe-diagtool service"
-    
-    # Copy service file to systemd directory
-    if [ -f "$DAP_PREFIX/share/cellframe-diagtool.service" ]; then
-        cp "$DAP_PREFIX/share/cellframe-diagtool.service" /etc/systemd/system/
-        systemctl daemon-reload
-        systemctl enable cellframe-diagtool.service || true
-        
-        # Start service if cellframe-node is running
-        if systemctl is-active --quiet cellframe-node; then
-            systemctl start cellframe-diagtool || true
-            echo "Cellframe DiagTool service started"
-        else
-            echo "Cellframe DiagTool service enabled, will start when cellframe-node starts"
-        fi
+echo "Setting up cellframe-diagtool service"
+
+# MIGRATION FIX: Remove old symlinks from node 5.4 and earlier
+OLD_SYMLINK="/etc/systemd/system/cellframe-diagtool.service"
+if [ -L "$OLD_SYMLINK" ]; then
+    OLD_TARGET=$(readlink "$OLD_SYMLINK" 2>/dev/null || echo "")
+    if [[ "$OLD_TARGET" == "/opt/cellframe-node/share/cellframe-diagtool.service" ]]; then
+        echo "Removing old diagtool symlink from node 5.4: $OLD_SYMLINK -> $OLD_TARGET"
+        rm -f "$OLD_SYMLINK"
     fi
+fi
+
+# Stop old service if running
+if systemctl is-active --quiet cellframe-diagtool 2>/dev/null; then
+    echo "Stopping old cellframe-diagtool service"
+    systemctl stop cellframe-diagtool || true
+fi
+
+# Disable old service to clean up any broken state
+systemctl disable cellframe-diagtool 2>/dev/null || true
+
+# Reload systemd to pick up the new service file from /usr/lib/systemd/system/
+systemctl daemon-reload
+
+# Enable the new service
+systemctl enable cellframe-diagtool.service || true
+
+# Start service if cellframe-node is running
+if systemctl is-active --quiet cellframe-node; then
+    systemctl start cellframe-diagtool || true
+    echo "Cellframe DiagTool service started"
+else
+    echo "Cellframe DiagTool service enabled, will start when cellframe-node starts"
 fi
 
 echo "Cellframe DiagTool installation completed successfully"

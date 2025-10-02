@@ -4,7 +4,7 @@
 # Version components
 VERSION_MAJOR = 1
 VERSION_MINOR = 0
-VERSION_PATCH = 2
+VERSION_PATCH = 3
 
 # Build metadata (can be overridden by CI)
 VERSION_BUILD = 
