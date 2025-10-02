@@ -141,7 +141,7 @@ build:windows:
     - echo "Building Windows executable..."
     - cmake --build . -j $(nproc)
     - echo "Stripping debug symbols to reduce binary size..."
-    - x86_64-w64-mingw32-strip cellframe-diagtool.exe || echo "Strip failed, continuing..."
+    - ${MXE_TARGET}-strip cellframe-diagtool.exe || echo "Strip failed, continuing..."
     - echo "Binary size after strip - $(ls -lh cellframe-diagtool.exe | awk '{print $5}' || echo 'N/A')"
     - echo "Windows build completed successfully"
     - ls -la cellframe-diagtool.exe || ls -la cellframe-diagtool* || echo "Checking build output..."
