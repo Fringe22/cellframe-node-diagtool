@@ -153,6 +153,10 @@ build:windows:
       - build/cellframe-diagtool.exe
       - build/cellframe-diagtool
       - build/compile_commands.json
+      - build/CPackConfig.cmake
+      - build/CMakeCache.txt
+      - build/cmake_install.cmake
+      - build/Makefile
     when: always
 
 # Test Linux build
