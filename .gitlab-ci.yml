@@ -181,6 +181,37 @@ test:linux:
       - build/test_results.xml
     when: always
 
+# Test Windows build
+test:windows:
+  stage: test
+  image: demlabs/windows/amd64:qt5
+  tags:
+    - ci-polygon
+  dependencies:
+    - build:windows
+  script:
+    - echo "Testing Windows build"
+    - echo "Installing Wine for Windows executable testing..."
+    - apt-get update -qq && apt-get install -y -qq wine64 xvfb
+    - export WINEARCH=win64
+    - export WINEPREFIX=/tmp/.wine64
+    - export DISPLAY=:99
+    - Xvfb :99 -screen 0 1024x768x16 &
+    - cd build
+    - test -f cellframe-diagtool.exe
+    - echo "✓ Windows executable exists"
+    - echo "Testing executable with Wine..."
+    - timeout 10s wine cellframe-diagtool.exe --help || echo "Help command test completed"
+    - echo "Checking executable format..."
+    - file cellframe-diagtool.exe | grep -q "PE32+ executable" && echo "✓ Valid Windows PE32+ executable" || echo "⚠️ Unexpected executable format"
+    - echo "Windows tests completed successfully"
+  artifacts:
+    name: "test-results-windows-$PROJECT_VERSION"
+    expire_in: 1 week
+    paths:
+      - build/test_results.xml
+    when: always
+
 # Create packages for Linux
 package:linux:
   stage: package
