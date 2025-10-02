@@ -294,10 +294,17 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/diagdata.json
 )
 
 # Documentation
-install(FILES README.md LICENSE
-    DESTINATION ${CMAKE_INSTALL_DOCDIR}
-    COMPONENT Documentation
-)
+if(WIN32)
+    install(FILES README.md LICENSE
+        DESTINATION "doc"
+        COMPONENT Documentation
+    )
+else()
+    install(FILES README.md LICENSE
+        DESTINATION ${CMAKE_INSTALL_DOCDIR}
+        COMPONENT Documentation
+    )
+endif()
 
 # Build summary
 message(STATUS "")
