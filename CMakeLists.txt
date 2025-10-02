@@ -221,9 +221,9 @@ else() # Linux
     set(INSTALL_SERVICE_DIR "lib/systemd/system")
 endif()
 
-# Install executable (minimal version for testing)
+# Install executable
 install(TARGETS ${PROJECT_NAME}
-    RUNTIME DESTINATION bin
+    RUNTIME DESTINATION ${INSTALL_BIN_DIR}
 )
 
 
