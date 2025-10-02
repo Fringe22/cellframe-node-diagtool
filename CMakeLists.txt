@@ -237,10 +237,7 @@ add_custom_target(install_minimal
 
 # Packaging configuration
 if(ENABLE_PACKAGING)
-    # Set DESTDIR mode for better compatibility
-    set(CPACK_SET_DESTDIR TRUE)
-    set(CPACK_INSTALL_PREFIX "/usr")
-    
+    # Platform-specific settings are handled in cmake/packaging.cmake
     include(cmake/packaging.cmake)
 else()
     message(WARNING "ENABLE_PACKAGING is OFF, skipping packaging configuration")

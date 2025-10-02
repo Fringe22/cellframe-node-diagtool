@@ -47,6 +47,11 @@ set(CPACK_COMPONENT_DOCUMENTATION_DESCRIPTION "Documentation and license files")
 if(WIN32)
     # Windows NSIS installer
     set(CPACK_GENERATOR "NSIS;ZIP")
+    
+    # NSIS doesn't work well with DESTDIR, disable it for Windows
+    set(CPACK_SET_DESTDIR FALSE)
+    set(CPACK_INSTALL_PREFIX "")
+    
     set(CPACK_NSIS_PACKAGE_NAME "Cellframe Diagtool")
     set(CPACK_NSIS_DISPLAY_NAME "Cellframe Node Diagnostic Tool")
     set(CPACK_NSIS_HELP_LINK "https://cellframe.net/support")
@@ -80,7 +85,7 @@ else()
     # Linux packages
     set(CPACK_GENERATOR "DEB;RPM;TGZ")
     
-    # Try to avoid preinstall target issues
+    # Linux uses DESTDIR mode for better compatibility
     set(CPACK_SET_DESTDIR TRUE)
     set(CPACK_INSTALL_PREFIX "/usr")
     set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
