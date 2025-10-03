@@ -75,12 +75,12 @@ if(WIN32)
     # Request administrator privileges
     set(CPACK_NSIS_DEFINES "RequestExecutionLevel admin")
     
-    # Windows service installation (simplified for NSIS compatibility)
+    # Windows service installation (fixed NSIS syntax)
     set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
         DetailPrint 'Installing Windows Service...'
         ExecWait 'sc stop CellframeDiagtool'
         ExecWait 'sc delete CellframeDiagtool'
-        ExecWait 'sc create CellframeDiagtool binPath= \\\"$INSTDIR\\\\cellframe-diagtool.exe\\\" DisplayName= \\\"Cellframe Node Diagnostic Tool\\\" description= \\\"Diagnostic and monitoring tool for Cellframe Node\\\" start= auto depend= Tcpip/Afd' \$0
+        ExecWait 'sc create CellframeDiagtool binPath= \\\"$INSTDIR\\\\cellframe-diagtool.exe\\\" DisplayName= \\\"Cellframe Node Diagnostic Tool\\\" description= \\\"Diagnostic and monitoring tool for Cellframe Node\\\" start= auto depend= Tcpip/Afd'
         ExecWait 'sc failure CellframeDiagtool reset= 86400 actions= restart/10000/restart/30000/restart/60000'
         ExecWait 'sc config CellframeDiagtool failure= restart'
         ExecWait 'sc start CellframeDiagtool'
