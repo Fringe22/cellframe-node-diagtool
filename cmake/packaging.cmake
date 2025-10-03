@@ -64,8 +64,8 @@ if(WIN32)
     set(CPACK_NSIS_EXECUTABLES_DIRECTORY ".")
     set(CPACK_NSIS_MUI_FINISHPAGE_RUN "cellframe-diagtool.exe")
     
-    # Fix installation directory structure
-    set(CPACK_NSIS_INSTALL_ROOT "$PROGRAMFILES")
+    # Fix installation directory structure (force 64-bit Program Files)
+    set(CPACK_NSIS_INSTALL_ROOT "$PROGRAMFILES64")
     set(CPACK_PACKAGE_INSTALL_DIRECTORY "Cellframe\\\\Cellframe-node-diagtool")
     
     # Force install all components
