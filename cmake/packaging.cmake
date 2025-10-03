@@ -60,13 +60,17 @@ if(WIN32)
     set(CPACK_NSIS_MODIFY_PATH ON)
     set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
     
+    # Fix installation directory structure
+    set(CPACK_NSIS_INSTALL_ROOT "$PROGRAMFILES")
+    set(CPACK_PACKAGE_INSTALL_DIRECTORY "Cellframe\\\\Cellframe-node-diagtool")
+    
     # Force install all components
     set(CPACK_NSIS_COMPONENT_INSTALL OFF)
     set(CPACK_MONOLITHIC_INSTALL ON)
     
-    # Windows service installation
+    # Windows service installation (silent)
     set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
-        ExecWait '\\\"$INSTDIR\\\\service\\\\install-service.bat\\\"'
+        ExecWait '\\\"$INSTDIR\\\\service\\\\install-service.bat\\\" /SILENT'
     ")
     set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "
         ExecWait '\\\"$INSTDIR\\\\service\\\\uninstall-service.bat\\\"'
