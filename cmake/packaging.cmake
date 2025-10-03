@@ -60,6 +60,10 @@ if(WIN32)
     set(CPACK_NSIS_MODIFY_PATH ON)
     set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
     
+    # Request administrator privileges for service installation
+    set(CPACK_NSIS_EXECUTABLES_DIRECTORY ".")
+    set(CPACK_NSIS_MUI_FINISHPAGE_RUN "cellframe-diagtool.exe")
+    
     # Fix installation directory structure
     set(CPACK_NSIS_INSTALL_ROOT "$PROGRAMFILES")
     set(CPACK_PACKAGE_INSTALL_DIRECTORY "Cellframe\\\\Cellframe-node-diagtool")
@@ -67,6 +71,9 @@ if(WIN32)
     # Force install all components
     set(CPACK_NSIS_COMPONENT_INSTALL OFF)
     set(CPACK_MONOLITHIC_INSTALL ON)
+    
+    # Request administrator privileges
+    set(CPACK_NSIS_DEFINES "RequestExecutionLevel admin")
     
     # Windows service installation (silent)
     set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
