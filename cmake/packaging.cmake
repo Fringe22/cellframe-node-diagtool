@@ -75,19 +75,49 @@ if(WIN32)
     # Request administrator privileges
     set(CPACK_NSIS_DEFINES "RequestExecutionLevel admin")
     
-    # Windows service installation with error handling
+    # Windows service installation (native NSIS commands)
     set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
         DetailPrint 'Installing Windows Service...'
-        ExecWait '\\\"$INSTDIR\\\\service\\\\install-service.bat\\\" /SILENT' \$0
+        
+        ; Stop existing service if running
+        ExecWait 'sc query CellframeDiagtool' \$0
+        \${If} \$0 == 0
+            DetailPrint 'Stopping existing service...'
+            ExecWait 'sc stop CellframeDiagtool'
+            Sleep 3000
+        \${EndIf}
+        
+        ; Delete existing service
+        ExecWait 'sc delete CellframeDiagtool'
+        
+        ; Create new service
+        DetailPrint 'Creating Windows Service...'
+        ExecWait 'sc create CellframeDiagtool binPath= \\\"$INSTDIR\\\\cellframe-diagtool.exe\\\" DisplayName= \\\"Cellframe Node Diagnostic Tool\\\" description= \\\"Diagnostic and monitoring tool for Cellframe Node\\\" start= auto depend= Tcpip/Afd' \$0
+        
         \${If} \$0 != 0
-            DetailPrint 'Service installation failed with exit code: \$0'
-            MessageBox MB_ICONEXCLAMATION|MB_OK 'Warning: Windows Service installation failed. You may need to install it manually by running install-service.bat as Administrator.'
+            DetailPrint 'Service creation failed with exit code: \$0'
+            MessageBox MB_ICONEXCLAMATION|MB_OK 'Warning: Windows Service creation failed. The application is installed but service must be configured manually.'
         \${Else}
-            DetailPrint 'Windows Service installed successfully'
+            DetailPrint 'Configuring service recovery options...'
+            ExecWait 'sc failure CellframeDiagtool reset= 86400 actions= restart/10000/restart/30000/restart/60000'
+            ExecWait 'sc config CellframeDiagtool failure= restart'
+            
+            DetailPrint 'Starting Windows Service...'
+            ExecWait 'sc start CellframeDiagtool' \$1
+            \${If} \$1 == 0
+                DetailPrint 'Windows Service installed and started successfully'
+            \${Else}
+                DetailPrint 'Service created but failed to start (exit code: \$1)'
+                MessageBox MB_ICONINFORMATION|MB_OK 'Service installed successfully but failed to start automatically. You can start it manually from Windows Services (services.msc).'
+            \${EndIf}
         \${EndIf}
     ")
     set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "
-        ExecWait '\\\"$INSTDIR\\\\service\\\\uninstall-service.bat\\\"'
+        DetailPrint 'Removing Windows Service...'
+        ExecWait 'sc stop CellframeDiagtool'
+        Sleep 2000
+        ExecWait 'sc delete CellframeDiagtool'
+        DetailPrint 'Windows Service removed'
     ")
     
     # Dependencies note

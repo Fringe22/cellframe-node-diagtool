@@ -270,16 +270,8 @@ if(APPLE)
 endif()
 
 # Windows service configuration
-if(WIN32)
-    install(FILES packaging/windows/install-service.bat
-        DESTINATION ${INSTALL_SERVICE_DIR}
-        COMPONENT Service
-    )
-    install(FILES packaging/windows/uninstall-service.bat
-        DESTINATION ${INSTALL_SERVICE_DIR}
-        COMPONENT Service
-    )
-endif()
+# Note: Service installation is now handled directly by NSIS installer
+# No separate .bat files needed - all commands integrated into NSIS script
 
 # Configuration files
 configure_file(
