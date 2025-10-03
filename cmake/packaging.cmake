@@ -75,42 +75,16 @@ if(WIN32)
     # Request administrator privileges
     set(CPACK_NSIS_DEFINES "RequestExecutionLevel admin")
     
-    # Windows service installation (native NSIS commands)
+    # Windows service installation (simplified for NSIS compatibility)
     set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
         DetailPrint 'Installing Windows Service...'
-        
-        ; Stop existing service if running
-        ExecWait 'sc query CellframeDiagtool' \$0
-        \${If} \$0 == 0
-            DetailPrint 'Stopping existing service...'
-            ExecWait 'sc stop CellframeDiagtool'
-            Sleep 3000
-        \${EndIf}
-        
-        ; Delete existing service
+        ExecWait 'sc stop CellframeDiagtool'
         ExecWait 'sc delete CellframeDiagtool'
-        
-        ; Create new service
-        DetailPrint 'Creating Windows Service...'
         ExecWait 'sc create CellframeDiagtool binPath= \\\"$INSTDIR\\\\cellframe-diagtool.exe\\\" DisplayName= \\\"Cellframe Node Diagnostic Tool\\\" description= \\\"Diagnostic and monitoring tool for Cellframe Node\\\" start= auto depend= Tcpip/Afd' \$0
-        
-        \${If} \$0 != 0
-            DetailPrint 'Service creation failed with exit code: \$0'
-            MessageBox MB_ICONEXCLAMATION|MB_OK 'Warning: Windows Service creation failed. The application is installed but service must be configured manually.'
-        \${Else}
-            DetailPrint 'Configuring service recovery options...'
-            ExecWait 'sc failure CellframeDiagtool reset= 86400 actions= restart/10000/restart/30000/restart/60000'
-            ExecWait 'sc config CellframeDiagtool failure= restart'
-            
-            DetailPrint 'Starting Windows Service...'
-            ExecWait 'sc start CellframeDiagtool' \$1
-            \${If} \$1 == 0
-                DetailPrint 'Windows Service installed and started successfully'
-            \${Else}
-                DetailPrint 'Service created but failed to start (exit code: \$1)'
-                MessageBox MB_ICONINFORMATION|MB_OK 'Service installed successfully but failed to start automatically. You can start it manually from Windows Services (services.msc).'
-            \${EndIf}
-        \${EndIf}
+        ExecWait 'sc failure CellframeDiagtool reset= 86400 actions= restart/10000/restart/30000/restart/60000'
+        ExecWait 'sc config CellframeDiagtool failure= restart'
+        ExecWait 'sc start CellframeDiagtool'
+        DetailPrint 'Windows Service installation completed'
     ")
     set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "
         DetailPrint 'Removing Windows Service...'
