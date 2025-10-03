@@ -75,9 +75,16 @@ if(WIN32)
     # Request administrator privileges
     set(CPACK_NSIS_DEFINES "RequestExecutionLevel admin")
     
-    # Windows service installation (silent)
+    # Windows service installation with error handling
     set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
-        ExecWait '\\\"$INSTDIR\\\\service\\\\install-service.bat\\\" /SILENT'
+        DetailPrint 'Installing Windows Service...'
+        ExecWait '\\\"$INSTDIR\\\\service\\\\install-service.bat\\\" /SILENT' \$0
+        \${If} \$0 != 0
+            DetailPrint 'Service installation failed with exit code: \$0'
+            MessageBox MB_ICONEXCLAMATION|MB_OK 'Warning: Windows Service installation failed. You may need to install it manually by running install-service.bat as Administrator.'
+        \${Else}
+            DetailPrint 'Windows Service installed successfully'
+        \${EndIf}
     ")
     set(CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "
         ExecWait '\\\"$INSTDIR\\\\service\\\\uninstall-service.bat\\\"'
