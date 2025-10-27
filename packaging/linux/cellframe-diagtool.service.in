@@ -2,7 +2,6 @@
 Description=Cellframe DiagTool
 After=network-online.target cellframe-node.service
 Wants=network-online.target
-Requires=cellframe-node.service
 
 [Service]
 WorkingDirectory=/opt/cellframe-node/
